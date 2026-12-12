@@ -1,0 +1,18 @@
+node_modules/
+dist/
+
+# Personal data belongs in ~/.finance-tracker, never here.
+.finance-tracker*/
+*.db
+*.db-*
+*.sqlite*
+*.ftbackup
+*.csv
+*.ofx
+*.qfx
+*.qif
+*.xls
+*.xlsx
+*.pdf
+*.log
+.env*
