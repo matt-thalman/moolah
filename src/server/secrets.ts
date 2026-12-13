@@ -14,6 +14,10 @@ export function getSecret(db: DatabaseSync, key: AppKey, name: string): string |
   return row && key.decrypt('secrets', name, row.sealed as Uint8Array).toString();
 }
 
+export function deleteSecret(db: DatabaseSync, name: string): void {
+  db.prepare('DELETE FROM secrets WHERE name = ?').run(name);
+}
+
 /** Records which key this database belongs to, so a wrong key is caught before it is used. */
 export function writeKeyCheck(db: DatabaseSync, key: AppKey): void {
   setSecret(db, key, KEY_CHECK, 'ok');

@@ -1,23 +1,28 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { AppKey } from '../src/server/appKey.ts';
-import type { KeyStore } from '../src/server/keyStore.ts';
+import { DatabaseSync } from 'node:sqlite';
 
-/** Removed when the test file ends, because Windows cannot delete a database that is still open. */
+const folders: string[] = [];
+
+// Done when the test file ends, because Windows cannot delete a database that is still open.
+process.once('exit', () => {
+  for (const path of folders) rmSync(path, { recursive: true, force: true });
+});
+
 export function temporaryFolder(): string {
   const path = mkdtempSync(join(tmpdir(), 'finance-tracker-test-'));
-  process.once('exit', () => rmSync(path, { recursive: true, force: true }));
+  folders.push(path);
   return path;
 }
 
-/** Stands in for the operating system's credential store on one computer. */
-export function memoryKeyStore(): KeyStore {
-  let saved: AppKey | undefined;
-  return {
-    load: () => saved,
-    save(key) {
-      saved = key;
-    },
-  };
+/** A database as an earlier version of the app left it, after its first `version` migrations. */
+export function oldDatabase(version: number): DatabaseSync {
+  const db = new DatabaseSync(':memory:');
+  const folder = new URL('../src/server/migrations/', import.meta.url);
+  for (const name of readdirSync(folder).sort().slice(0, version)) {
+    db.exec(readFileSync(new URL(name, folder), 'utf8'));
+  }
+  db.exec(`PRAGMA user_version = ${version}`);
+  return db;
 }

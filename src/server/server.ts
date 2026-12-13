@@ -1,35 +1,54 @@
 import { timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import type { AppStatus } from '../core/api.ts';
+import { addAccountRoutes } from './accountRoutes.ts';
 import { createBackup, listBackups } from './backup.ts';
-import { getSetting, setSetting } from './database.ts';
+import { addCashFlowRoutes } from './cashFlowRoutes.ts';
+import { countConnectionsUsed } from './connections.ts';
+import { addImportRoutes } from './importRoutes.ts';
+import { addNetWorthRoutes } from './netWorthRoutes.ts';
+import { type PlaidEnvironment, plaidStatus } from './plaidSetup.ts';
+import { confirmRecoveryKey, isRecoveryKeySaved } from './recoveryKey.ts';
+import { SourceError } from './sourceError.ts';
 import type { Store } from './store.ts';
+import type { Syncer } from './sync.ts';
+import { UserError } from './userError.ts';
 
-const RECOVERY_KEY_SAVED = 'recovery-key-saved-at';
-
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-].join('; ');
+/** Plaid Link has to be loaded from Plaid, and runs in a frame of its own. */
+function contentSecurityPolicy(dev: boolean, plaidUrl: string): string {
+  return [
+    "default-src 'self'",
+    // Vite's development client needs an inline script.
+    `script-src 'self' https://cdn.plaid.com${dev ? " 'unsafe-inline'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    'frame-src https://cdn.plaid.com',
+    `connect-src 'self' ${plaidUrl}`,
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+  ].join('; ');
+}
 
 export interface ServerOptions {
   store: Store;
   port: number;
   /** Random per launch. Opening the launch link turns it into a session cookie. */
   token: string;
-  dev: boolean;
+  mode: AppStatus['mode'];
+  plaid: PlaidEnvironment;
+  syncer: Syncer;
   diskEncryption: () => AppStatus['diskEncryption'];
 }
 
 export async function createServer(options: ServerOptions): Promise<FastifyInstance> {
-  const { store, port, token, dev } = options;
+  const { store, port, token, mode, plaid, syncer } = options;
+  const dev = mode === 'development';
   const { db, key, folder } = store;
   const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+  const policy = contentSecurityPolicy(dev, plaid.url);
   const cookieName = `finance-tracker-${port}`;
 
   // Request logging stays off because the launch link contains the session token.
@@ -38,8 +57,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   app.addHook('onRequest', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
-    // Vite's development client needs inline scripts and a websocket.
-    if (!dev) reply.header('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+    reply.header('Content-Security-Policy', policy);
 
     // An unexpected Host means another site's domain was pointed at this computer.
     const { host, origin, cookie } = request.headers;
@@ -57,6 +75,9 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
       if (!matches(readCookie(cookie, cookieName), token)) {
         return reply.code(401).send({ error: 'Not signed in' });
       }
+      if (mode === 'demo' && path.startsWith('/api/plaid/')) {
+        return reply.code(400).send({ error: "The demo can't connect to Plaid." });
+      }
     }
   });
 
@@ -72,12 +93,14 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
   app.get('/api/status', async (): Promise<AppStatus> => {
     return {
-      mode: dev ? 'development' : 'real',
+      mode,
       dataFolder: folder.root,
       backupFolder: folder.backups,
-      recoveryKeySaved: getSetting(db, RECOVERY_KEY_SAVED) !== undefined,
+      recoveryKeySaved: isRecoveryKeySaved(db),
       diskEncryption: options.diskEncryption(),
       backups: listBackups(folder),
+      plaid: plaidStatus(store),
+      connectionsUsed: countConnectionsUsed(db),
     };
   });
 
@@ -85,13 +108,30 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   app.post('/api/recovery-key', async () => ({ recoveryKey: key.toRecoveryKey() }));
 
   app.post('/api/recovery-key/saved', async (_request, reply) => {
-    setSetting(db, RECOVERY_KEY_SAVED, new Date().toISOString());
+    confirmRecoveryKey(db);
     return reply.code(204).send();
   });
 
   app.post('/api/backups', async (_request, reply) => {
     await createBackup(db, key, folder);
     return reply.code(204).send();
+  });
+
+  addAccountRoutes(app, store, syncer, plaid);
+  addImportRoutes(app, store);
+  addCashFlowRoutes(app, store);
+  addNetWorthRoutes(app, store);
+
+  app.setErrorHandler<FastifyError>((error, _request, reply) => {
+    if (error instanceof UserError) return reply.code(400).send({ error: error.message });
+    if (error instanceof SourceError) {
+      return reply.code(502).send({ error: describePlaidProblem(error.code) });
+    }
+    if (error.statusCode && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({ error: 'That request was not valid.' });
+    }
+    console.error(error);
+    return reply.code(500).send({ error: 'Something went wrong. Check the terminal for details.' });
   });
 
   if (dev) await serveWithVite(app);
@@ -103,6 +143,22 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   return app;
 }
 
+function describePlaidProblem(code: string): string {
+  switch (code) {
+    case 'UNREACHABLE':
+      return "Plaid couldn't be reached. Check your internet connection and try again.";
+    case 'TRIAL_CONNECTION_LIMIT':
+      return "You've used every connection on Plaid's Trial plan. Removing one doesn't free it.";
+    case 'INVALID_API_KEYS':
+      return 'Plaid no longer accepts your keys. Enter the current ones in Settings.';
+    case 'INVALID_PRODUCT':
+    case 'PRODUCTS_NOT_ENABLED':
+      return `Your Plaid account isn't set up for this yet (${code}). Check its dashboard.`;
+    default:
+      return `Plaid reported a problem (${code}). Try again in a few minutes.`;
+  }
+}
+
 async function serveWithVite(app: FastifyInstance): Promise<void> {
   const { createServer: createViteServer } = await import('vite');
   const vite = await createViteServer({
@@ -110,6 +166,10 @@ async function serveWithVite(app: FastifyInstance): Promise<void> {
   });
   app.addHook('onClose', () => vite.close());
   app.setNotFoundHandler((request, reply) => {
+    // Vite writes to the raw response, which would otherwise miss the security headers.
+    for (const [name, value] of Object.entries(reply.getHeaders())) {
+      if (value !== undefined) reply.raw.setHeader(name, value);
+    }
     reply.hijack();
     vite.middlewares(request.raw, reply.raw, () => {
       reply.raw.statusCode = 404;

@@ -1,35 +1,8 @@
 import assert from 'node:assert/strict';
-import { type TestContext, test } from 'node:test';
-import type { InjectOptions } from 'fastify';
+import { test } from 'node:test';
 import { AppKey } from '../src/server/appKey.ts';
-import { openDataFolder } from '../src/server/dataFolder.ts';
-import { createServer } from '../src/server/server.ts';
-import { openStore } from '../src/server/store.ts';
-import { memoryKeyStore, temporaryFolder } from './helpers.ts';
-
-const HOST = '127.0.0.1:4783';
-const ORIGIN = `http://${HOST}`;
-
-async function startApp(t: TestContext) {
-  const store = await openStore(openDataFolder(temporaryFolder()), memoryKeyStore());
-  const app = await createServer({
-    store,
-    port: 4783,
-    token: 'launch-token',
-    dev: false,
-    diskEncryption: () => 'on',
-  });
-  t.after(async () => {
-    await app.close();
-    store.db.close();
-  });
-
-  const send = (url: string, options: InjectOptions = {}) =>
-    app.inject({ url, ...options, headers: { host: HOST, ...options.headers } });
-  const launch = await send('/launch?token=launch-token');
-  const cookie = String(launch.headers['set-cookie']).split(';')[0] ?? '';
-  return { store, send, launch, cookie };
-}
+import { CONNECT, ORIGIN, startApp, startWithPlaid } from './app.ts';
+import { FAKE_KEYS, fakeAccount, fakeTransaction } from './fakePlaid.ts';
 
 test('the launch link signs the browser in', async (t) => {
   const { send, launch, cookie } = await startApp(t);
@@ -79,4 +52,137 @@ test('a backup can be made from the app', async (t) => {
   const headers = { cookie, origin: ORIGIN };
   assert.equal((await send('/api/backups', { method: 'POST', headers })).statusCode, 204);
   assert.equal((await send('/api/status', { headers })).json().backups.length, 1);
+});
+
+test('nothing can be connected before Plaid keys are saved', async (t) => {
+  const { get, post } = await startApp(t);
+  assert.equal((await get('/api/status')).plaid, 'needs-keys');
+  assert.equal((await post('/api/plaid/link-token')).statusCode, 400);
+  assert.equal((await post('/api/connections', CONNECT)).statusCode, 400);
+});
+
+test('Plaid keys are checked, then stored encrypted and never sent back', async (t) => {
+  const { store, get, post } = await startWithPlaid(t);
+  assert.equal((await get('/api/status')).plaid, 'needs-keys');
+  const rejected = await post('/api/plaid/keys', { ...FAKE_KEYS, secret: 'wrong' });
+  assert.equal(rejected.statusCode, 400);
+  assert.match(rejected.json().error, /didn't accept/);
+  assert.equal((await get('/api/status')).plaid, 'needs-keys');
+
+  assert.equal((await post('/api/plaid/keys', FAKE_KEYS)).statusCode, 204);
+  const status = await get('/api/status');
+  assert.equal(status.plaid, 'ready');
+  assert.equal(JSON.stringify(status).includes(FAKE_KEYS.secret), false);
+  assert.equal(Buffer.from(store.db.serialize()).includes(FAKE_KEYS.secret), false);
+});
+
+test('an account is connected, backed up and synced', async (t) => {
+  const { plaid, store, syncer, get, post } = await startWithPlaid(t);
+  await post('/api/plaid/keys', FAKE_KEYS);
+  const item = plaid.addItem('bank', [fakeAccount('checking', { name: 'Checking', mask: '1234' })]);
+  item.add(fakeTransaction('one', { amount: 12.5, merchant_name: 'Corner Shop' }));
+
+  const link = await post('/api/plaid/link-token');
+  assert.equal(link.json().linkToken, 'link-token');
+  const linkRequest = plaid.requests.find(({ path }) => path === '/link/token/create')?.body;
+  assert.deepEqual(linkRequest?.transactions, { days_requested: 730 });
+
+  const added = await post('/api/connections', CONNECT);
+  assert.equal(added.statusCode, 201);
+  assert.equal((await get('/api/status')).backups.length, 1);
+  await syncer.sync(added.json().id);
+
+  const [connection] = await get('/api/connections');
+  assert.equal(connection.institution, 'Test Bank');
+  assert.equal(connection.problem, null);
+  assert.equal(connection.accounts[0].balanceCents, 10000);
+  const page = await get('/api/transactions');
+  assert.equal(page.total, 1);
+  assert.equal(page.transactions[0].amountCents, -1250);
+
+  assert.equal(JSON.stringify([connection, page]).includes('access-bank'), false);
+  assert.equal(Buffer.from(store.db.serialize()).includes('access-bank'), false);
+});
+
+test('the same accounts cannot be connected twice', async (t) => {
+  const { plaid, syncer, get, post } = await startWithPlaid(t);
+  await post('/api/plaid/keys', FAKE_KEYS);
+  plaid.addItem('bank', [fakeAccount('checking', { name: 'Checking', mask: '1234' })]);
+  plaid.addItem('again', [fakeAccount('checking-2', { name: 'Checking', mask: '1234' })]);
+  await syncer.sync((await post('/api/connections', CONNECT)).json().id);
+
+  const again = await post('/api/connections', { ...CONNECT, publicToken: 'public-again' });
+  assert.equal(again.statusCode, 400);
+  assert.match(again.json().error, /already connected/);
+  const exchanges = plaid.requests.filter(({ path }) => path === '/item/public_token/exchange');
+  assert.equal(exchanges.length, 1);
+
+  // Another person's accounts at the same bank are fine.
+  const accounts = [{ name: 'Checking', mask: '9999' }];
+  const other = { ...CONNECT, publicToken: 'public-again', accounts };
+  assert.equal((await post('/api/connections', other)).statusCode, 201);
+  assert.equal((await get('/api/connections')).length, 2);
+});
+
+test('an expired sign-in is repaired without making a new connection', async (t) => {
+  const { plaid, syncer, get, post } = await startWithPlaid(t);
+  await post('/api/plaid/keys', FAKE_KEYS);
+  plaid.addItem('bank', [fakeAccount('checking')]);
+  const { id } = (await post('/api/connections', CONNECT)).json();
+  await syncer.sync(id);
+  plaid.failures.push({ path: '/transactions/sync', after: 0, code: 'ITEM_LOGIN_REQUIRED' });
+  await syncer.sync(id);
+  assert.equal((await get('/api/connections'))[0].problem, 'ITEM_LOGIN_REQUIRED');
+
+  assert.equal((await post('/api/plaid/link-token', { connectionId: id })).statusCode, 200);
+  const repair = plaid.requests.at(-1)?.body;
+  assert.equal(repair?.access_token, 'access-bank');
+  assert.equal('products' in (repair ?? {}), false);
+  assert.equal((await post(`/api/connections/${id}/sync`)).statusCode, 202);
+  await syncer.sync(id);
+  assert.equal((await get('/api/connections'))[0].problem, null);
+  assert.equal((await post('/api/plaid/link-token', { connectionId: 999 })).statusCode, 400);
+});
+
+test('transactions can be searched, filtered and paged', async (t) => {
+  const { plaid, syncer, get, post } = await startWithPlaid(t);
+  await post('/api/plaid/keys', FAKE_KEYS);
+  const item = plaid.addItem('bank', [fakeAccount('checking'), fakeAccount('card')]);
+  const food = { primary: 'FOOD_AND_DRINK', detailed: 'FOOD_AND_DRINK_COFFEE' };
+  item.add(
+    fakeTransaction('a', { date: '2026-01-31', amount: 1200, name: '100% Cotton Co' }),
+    fakeTransaction('b', { date: '2026-02-01', authorized_date: '2026-01-30', name: 'RENT' }),
+    fakeTransaction('c', { date: '2026-03-01', account_id: 'card', merchant_name: 'Café Uno' }),
+    fakeTransaction('d', { date: '2026-03-02', amount: -1200, personal_finance_category: food }),
+  );
+  await syncer.sync((await post('/api/connections', CONNECT)).json().id);
+
+  const find = async (query: string) =>
+    (await get(`/api/transactions?${query}`)).transactions.map((found: { description: string }) =>
+      found.description.at(-1),
+    );
+  assert.deepEqual(await find(''), ['d', 'c', 'o', 'T']);
+  assert.deepEqual(await find('search=rent'), ['T']);
+  assert.deepEqual(await find(`search=${encodeURIComponent('Café')}`), ['c']);
+  assert.deepEqual(await find('search=restaurants+and'), ['d']);
+  assert.deepEqual(await find('search=%25'), ['o']);
+  assert.deepEqual(await find(`search=${encodeURIComponent('$1,200')}`), ['d', 'o']);
+  assert.deepEqual(await find(`search=${encodeURIComponent("' OR 1=1 --")}`), []);
+  assert.deepEqual(await find('from=2026-01-30&to=2026-01-30'), ['T']);
+  const card = (await get('/api/connections'))[0].accounts.find(
+    (account: { name: string }) => account.name === 'Account card',
+  );
+  assert.deepEqual(await find(`accountId=${card.id}`), ['c']);
+  assert.equal(
+    (await get('/api/transactions?from=yesterday')).error,
+    'That request was not valid.',
+  );
+
+  for (let i = 0; i < 120; i++) item.add(fakeTransaction(`many-${i}`, { date: '2026-04-01' }));
+  await syncer.syncAll();
+  const first = await get('/api/transactions');
+  const second = await get('/api/transactions?offset=100');
+  assert.equal(first.total, 124);
+  const ids = [...first.transactions, ...second.transactions].map(({ id }) => id);
+  assert.equal(new Set(ids).size, 124);
 });

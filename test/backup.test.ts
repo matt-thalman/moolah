@@ -6,9 +6,10 @@ import { AppKey } from '../src/server/appKey.ts';
 import { createBackup, isBackupDue, listBackups, restoreBackup } from '../src/server/backup.ts';
 import { getSetting, setSetting } from '../src/server/database.ts';
 import { openDataFolder } from '../src/server/dataFolder.ts';
+import { memoryKeyStore } from '../src/server/keyStore.ts';
 import { getSecret, setSecret } from '../src/server/secrets.ts';
 import { openStore } from '../src/server/store.ts';
-import { memoryKeyStore, temporaryFolder } from './helpers.ts';
+import { temporaryFolder } from './helpers.ts';
 
 async function storeWithBackup() {
   const folder = openDataFolder(temporaryFolder());

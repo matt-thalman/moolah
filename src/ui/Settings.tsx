@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { AppStatus } from '../core/api.ts';
+import type { Category } from '../core/classify.ts';
 import { backUpNow } from './client.ts';
+import { formatDateTime } from './format.ts';
+import { PlaidKeys } from './PlaidKeys.tsx';
 import { RecoveryKey } from './RecoveryKey.tsx';
-
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+import { Rules } from './Rules.tsx';
 
 const DISK_ENCRYPTION = {
   on: 'On',
@@ -13,12 +15,17 @@ const DISK_ENCRYPTION = {
 
 interface Props {
   status: AppStatus;
+  categories: Category[];
   onChange: () => Promise<void>;
+  onCategoriesChange: () => Promise<void>;
 }
 
-export function Home({ status, onChange }: Props) {
+export function Settings({ status, categories, onChange, onCategoriesChange }: Props) {
   const [backup, setBackup] = useState<'idle' | 'working' | 'done' | 'failed'>('idle');
   const latest = status.backups[0];
+  const isDemo = status.mode === 'demo';
+
+  const plaidKeys = <PlaidKeys status={status} onChange={onChange} />;
 
   async function createBackup() {
     setBackup('working');
@@ -33,10 +40,9 @@ export function Home({ status, onChange }: Props) {
 
   return (
     <>
-      <h1>Ready for your accounts</h1>
-      <p className="lead">
-        Your data folder, encryption and backups are set up. Connecting accounts comes next.
-      </p>
+      <div className="heading">
+        <h1>Settings</h1>
+      </div>
 
       {status.diskEncryption === 'off' && (
         <p className="warning" role="alert">
@@ -46,6 +52,11 @@ export function Home({ status, onChange }: Props) {
       )}
 
       <div className="grid">
+        {/* First while nothing works without them, and out of the way after that. */}
+        {status.plaid === 'needs-keys' && !isDemo && plaidKeys}
+        <Rules categories={categories} onCategoriesChange={onCategoriesChange} />
+        {status.plaid === 'ready' && plaidKeys}
+
         <section className="card">
           <h2>Your data</h2>
           <dl>
@@ -60,7 +71,7 @@ export function Home({ status, onChange }: Props) {
           <h2>Backups</h2>
           <dl>
             <dt>Latest</dt>
-            <dd>{latest ? dateTime.format(new Date(latest.createdAt)) : 'None yet'}</dd>
+            <dd>{latest ? formatDateTime(latest.createdAt) : 'None yet'}</dd>
             <dt>Folder</dt>
             <dd className="path">{status.backupFolder}</dd>
           </dl>

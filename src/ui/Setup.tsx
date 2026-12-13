@@ -25,7 +25,7 @@ export function Setup({ onDone }: { onDone: () => Promise<void> }) {
       </p>
       <p>Keep it in a password manager, not in the same place as your backups.</p>
       <RecoveryKey onShown={() => setShown(true)} />
-      <label>
+      <label className="check">
         <input
           type="checkbox"
           checked={saved}

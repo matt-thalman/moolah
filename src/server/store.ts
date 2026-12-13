@@ -2,7 +2,14 @@ import { existsSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { AppKey } from './appKey.ts';
 import { createBackup } from './backup.ts';
-import { migrate, openDatabase, pendingMigrations, schemaVersion } from './database.ts';
+import { reclassify } from './classification.ts';
+import {
+  inTransaction,
+  migrate,
+  openDatabase,
+  pendingMigrations,
+  schemaVersion,
+} from './database.ts';
 import type { DataFolder } from './dataFolder.ts';
 import type { KeyStore } from './keyStore.ts';
 import { hasKeyCheck, isKeyFor, writeKeyCheck } from './secrets.ts';
@@ -40,6 +47,8 @@ export async function openStore(folder: DataFolder, keys: KeyStore): Promise<Sto
     if (!isNew && pendingMigrations(db).length > 0) await createBackup(db, key, folder);
     migrate(db);
     if (isNew) writeKeyCheck(db, key);
+    // The way transactions are classified can change between versions of the app.
+    inTransaction(db, () => reclassify(db));
     return { db, key, folder };
   } catch (error) {
     db.close();

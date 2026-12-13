@@ -7,6 +7,17 @@ export interface KeyStore {
   save(key: AppKey): void;
 }
 
+/** Forgets the key when the app stops, for data that isn't kept either. */
+export function memoryKeyStore(): KeyStore {
+  let saved: AppKey | undefined;
+  return {
+    load: () => saved,
+    save(key) {
+      saved = key;
+    },
+  };
+}
+
 const SERVICE = 'finance-tracker';
 
 /** Windows Credential Manager, macOS Keychain or the Linux Secret Service. */

@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import { AppKey } from '../src/server/appKey.ts';
 import { openDatabase, setSetting } from '../src/server/database.ts';
 import { openDataFolder } from '../src/server/dataFolder.ts';
+import { memoryKeyStore } from '../src/server/keyStore.ts';
 import { getSecret, setSecret } from '../src/server/secrets.ts';
 import { openStore } from '../src/server/store.ts';
-import { memoryKeyStore, temporaryFolder } from './helpers.ts';
+import { temporaryFolder } from './helpers.ts';
 
 test('a data folder inside a Git repository is refused before it is created', () => {
   const repo = temporaryFolder();

@@ -1,0 +1,295 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { NetWorth as NetWorthData, NetWorthItemInfo } from '../core/api.ts';
+import { addDays } from '../core/day.ts';
+import { AssetForm } from './AssetForm.tsx';
+import { getNetWorth, messageFor } from './client.ts';
+import { accountLabel, formatDay, formatMoney } from './format.ts';
+import { countItems, NetWorthChart, netOf } from './NetWorthChart.tsx';
+
+const CURRENCY = 'USD';
+const RANGES = { 90: 'Last 3 months', 365: 'Last 12 months', 730: 'Last 24 months', 0: 'All' };
+/** A balance older than this is shown with its date. */
+const STALE_DAYS = 3;
+
+const KINDS: Record<NetWorthItemInfo['kind'], string> = {
+  cash: 'Cash',
+  investment: 'Investments',
+  property: 'Property',
+  vehicle: 'Vehicles',
+  other: 'Other',
+  credit: 'Credit cards',
+  loan: 'Loans',
+  debt: 'Other debts',
+};
+
+interface Props {
+  /** Changes whenever new data has arrived. */
+  version: string;
+}
+
+export function NetWorth({ version }: Props) {
+  const [data, setData] = useState<NetWorthData>();
+  const [problem, setProblem] = useState<string>();
+  const [days, setDays] = useState(365);
+  const [adding, setAdding] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setData(await getNetWorth(days || null));
+      setProblem(undefined);
+    } catch (error) {
+      setProblem(messageFor(error));
+    }
+  }, [days]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new data must reload the totals
+  useEffect(() => {
+    void load();
+  }, [load, version]);
+
+  if (problem) {
+    return (
+      <p className="warning" role="alert">
+        {problem}
+      </p>
+    );
+  }
+  if (!data) return null;
+
+  const { today, points, change, items } = data;
+  const latest = points.at(-1);
+  const counted = items.filter(({ included, cents }) => included && cents !== null);
+  const leftOut = items.filter(({ included, cents }) => !included || cents === null);
+  const names = new Map(items.map((item) => [item.id, nameOf(item)]));
+
+  return (
+    <>
+      <div className="heading">
+        <h1>Net worth</h1>
+        <div className="actions">
+          {counted.length > 0 && (
+            <label className="inline">
+              Show
+              <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+                {Object.entries(RANGES)
+                  .sort(([a], [b]) => (Number(a) || 9999) - (Number(b) || 9999))
+                  .map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+          {!adding && (
+            <button type="button" onClick={() => setAdding(true)}>
+              Add property or debt
+            </button>
+          )}
+        </div>
+      </div>
+
+      {adding && (
+        <AssetForm
+          today={today}
+          onCancel={() => setAdding(false)}
+          onAdded={async () => {
+            setAdding(false);
+            await load();
+          }}
+        />
+      )}
+
+      {counted.length === 0 && !adding && (
+        <section className="card narrow">
+          <h2>Nothing to add up yet</h2>
+          <p>Connect an account, or add something you own or owe.</p>
+          <a className="button primary" href="#accounts">
+            Go to Accounts
+          </a>
+        </section>
+      )}
+
+      {latest && counted.length > 0 && (
+        <>
+          <div className="stats">
+            <Stat label="Net worth" cents={netOf(latest)} />
+            <Stat label="Assets" cents={latest.assetsCents} />
+            <Stat label="Debts" cents={-latest.debtsCents} />
+            {change.since < today && change.missing.length < counted.length && (
+              <Stat
+                label={`Change since ${formatDay(change.since)}`}
+                cents={change.cents}
+                showPlus
+                note={
+                  change.missing.length > 0
+                    ? `Leaves out ${countItems(change.missing.length)}`
+                    : undefined
+                }
+              />
+            )}
+          </div>
+
+          <section className="card wide">
+            <NetWorthChart key={days} points={points} />
+            <details>
+              <summary>Show as a table</summary>
+              <table className="figures">
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th className="amount">Assets</th>
+                    <th className="amount">Debts</th>
+                    <th className="amount">Net worth</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {points.toReversed().map((point) => (
+                    <tr key={point.date}>
+                      <td>{formatDay(point.date)}</td>
+                      <td className="amount">{formatMoney(point.assetsCents, CURRENCY)}</td>
+                      <td className="amount">{formatMoney(-point.debtsCents, CURRENCY)}</td>
+                      <td className="amount">{formatMoney(netOf(point), CURRENCY)}</td>
+                      <td>
+                        {[
+                          point.estimated && 'Partly estimated',
+                          point.missing.length > 0 && `Leaves out ${point.missing.length}`,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+            {change.missing.length > 0 && (
+              <details>
+                <summary>
+                  Earlier totals leave out {countItems(change.missing.length)}, because no balance
+                  is known for then
+                </summary>
+                <p>Open one to enter balances you know, such as from old statements.</p>
+                <ul>
+                  {change.missing.map((id) => (
+                    <li key={id}>
+                      <a href={`#item?id=${id}`}>{names.get(id)}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+
+          <div className="split spaced">
+            <Side
+              title="Assets"
+              items={counted.filter(({ cents }) => (cents ?? 0) >= 0)}
+              today={today}
+            />
+            <Side
+              title="Debts"
+              items={counted.filter(({ cents }) => (cents ?? 0) < 0)}
+              today={today}
+            />
+          </div>
+        </>
+      )}
+
+      {leftOut.length > 0 && (
+        <section className="card wide left-out">
+          <h3>Not counted</h3>
+          <ul className="accounts">
+            {leftOut.map((item) => (
+              <Row key={item.id} item={item} today={today} sign={1} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {data.hasOtherCurrencies && (
+        <p className="footnote">Accounts that aren't in US dollars are left out.</p>
+      )}
+    </>
+  );
+}
+
+export function nameOf({ name, mask, institution }: NetWorthItemInfo): string {
+  const label = accountLabel({ name, mask });
+  return institution ? `${institution} · ${label}` : label;
+}
+
+interface StatProps {
+  label: string;
+  cents: number;
+  showPlus?: boolean;
+  note?: string | undefined;
+}
+
+function Stat({ label, cents, showPlus, note }: StatProps) {
+  return (
+    <div className="card stat">
+      <span>{label}</span>
+      <strong>{formatMoney(cents, CURRENCY, showPlus)}</strong>
+      {note && <small>{note}</small>}
+    </div>
+  );
+}
+
+function Side({
+  title,
+  items,
+  today,
+}: {
+  title: string;
+  items: NetWorthItemInfo[];
+  today: string;
+}) {
+  // Debts are listed as amounts owed, so that a larger number is a larger debt.
+  const sign = title === 'Debts' ? -1 : 1;
+  const groups = Object.entries(KINDS)
+    .map(([kind, label]) => {
+      const members = items
+        .filter((item) => item.kind === kind)
+        .sort((a, b) => sign * ((b.cents ?? 0) - (a.cents ?? 0)));
+      const cents = members.reduce((sum, item) => sum + (item.cents ?? 0), 0);
+      return { label, members, cents };
+    })
+    .filter(({ members }) => members.length > 0);
+  return (
+    <section className="card wide">
+      <h2>{title}</h2>
+      {groups.length === 0 && <p>None.</p>}
+      {groups.map(({ label, members, cents }) => (
+        <div key={label}>
+          <h3 className="line">
+            {label}
+            <span className="amount">{formatMoney(sign * cents, CURRENCY)}</span>
+          </h3>
+          <ul className="accounts">
+            {members.map((item) => (
+              <Row key={item.id} item={item} today={today} sign={sign} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Row({ item, today, sign }: { item: NetWorthItemInfo; today: string; sign: 1 | -1 }) {
+  const { id, name, mask, institution, cents, asOf } = item;
+  const isOld = asOf !== null && asOf < addDays(today, -STALE_DAYS);
+  const details = [institution, isOld && `As of ${formatDay(asOf)}`].filter(Boolean).join(' · ');
+  return (
+    <li>
+      <span>
+        <a href={`#item?id=${id}`}>{accountLabel({ name, mask })}</a>
+        {details && <small>{details}</small>}
+      </span>
+      <span className="amount">
+        {cents === null ? 'No balance' : formatMoney(sign * cents || 0, CURRENCY)}
+      </span>
+    </li>
+  );
+}

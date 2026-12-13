@@ -12,10 +12,14 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          # The secret scan reads every commit, not just the latest.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
       - run: npm ci
       - run: npm run check
+      - run: npm run scan -- --history
       - run: npx vite build
