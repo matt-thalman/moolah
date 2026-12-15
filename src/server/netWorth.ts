@@ -16,7 +16,7 @@ import { UserError } from './userError.ts';
 const CURRENCY = 'USD';
 const MOST_POINTS = 120;
 
-type Item = NetWorthItem & { info: NetWorthItemInfo };
+export type Item = NetWorthItem & { info: NetWorthItemInfo };
 type Target = { table: 'account' | 'asset'; id: number };
 
 /** `days` is how far back to go, or null for everything. */
@@ -133,7 +133,8 @@ function requireItem(db: DatabaseSync, { table, id }: Target): void {
   }
 }
 
-function readItems(db: DatabaseSync): Item[] {
+/** Every account and asset, with what is known of its value over time. */
+export function readItems(db: DatabaseSync): Item[] {
   const balances = groupById(
     db
       .prepare(

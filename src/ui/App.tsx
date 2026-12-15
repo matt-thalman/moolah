@@ -8,6 +8,7 @@ import { getCategories, getStatus, SignedOutError } from './client.ts';
 import { actionFor } from './connectionHealth.ts';
 import { accountLabel } from './format.ts';
 import { ImportFile } from './ImportFile.tsx';
+import { Insights } from './Insights.tsx';
 import { Investments } from './Investments.tsx';
 import { NetWorth } from './NetWorth.tsx';
 import { NetWorthItem } from './NetWorthItem.tsx';
@@ -22,6 +23,7 @@ const SCREENS = {
   'net-worth': 'Net worth',
   transactions: 'Transactions',
   investments: 'Investments',
+  insights: 'Insights',
   accounts: 'Accounts',
   settings: 'Settings',
 };
@@ -167,6 +169,9 @@ export function App() {
               />
             )}
             {screen === 'investments' && !isEmpty && <Investments version={version} />}
+            {screen === 'insights' && !isEmpty && (
+              <Insights categories={categories} version={version} query={query} />
+            )}
             {screen === 'review' && !isEmpty && (
               <ReviewTransfers
                 cashFlowQuery={cashFlowQuery}

@@ -21,19 +21,20 @@ Finance Tracker is a web app that you build and run on your own computer. It dow
 
 ## Decisions
 
-| Topic           | Decision                                                                | Status  |
-| --------------- | ----------------------------------------------------------------------- | ------- |
-| Bank connection | Plaid, on its free Trial plan                                           | Agreed  |
-| Language        | TypeScript throughout                                                   | Agreed  |
-| Other sources   | CSV/OFX/QFX import; SimpleFIN later if Plaid's 10 connections run out   | Default |
-| Server          | Node 26 with Fastify                                                    | Default |
-| UI              | React, built with Vite                                                  | Default |
-| Database        | SQLite, using Node's built-in `node:sqlite`                             | Default |
-| Encryption      | Secrets and backups by the app; the live database by disk encryption    | Default |
-| Net worth scope | Cash, cards, investments with holdings, loans, manual assets            | Default |
-| Loan payments   | The full payment counts as spending                                     | Default |
-| License         | MIT                                                                     | Agreed  |
-| Platform        | Windows first, with nothing Windows-only outside the key storage module | Default |
+| Topic           | Decision                                                                         | Status  |
+| --------------- | -------------------------------------------------------------------------------- | ------- |
+| Bank connection | Plaid, on its free Trial plan                                                    | Agreed  |
+| Language        | TypeScript throughout                                                            | Agreed  |
+| Other sources   | CSV/OFX/QFX import; SimpleFIN later if Plaid's 10 connections run out            | Default |
+| Server          | Node 26 with Fastify                                                             | Default |
+| UI              | React, built with Vite                                                           | Default |
+| Database        | SQLite, using Node's built-in `node:sqlite`                                      | Default |
+| Encryption      | Secrets and backups by the app; the live database by disk encryption             | Default |
+| Net worth scope | Cash, cards, investments with holdings, loans, manual assets                     | Default |
+| Loan payments   | The full payment counts as spending                                              | Default |
+| License         | MIT                                                                              | Agreed  |
+| Platform        | Windows first, with nothing Windows-only outside the key storage module          | Default |
+| Analysis        | An LLM command you choose, off until you turn it on. See [Insights](insights.md) | Agreed  |
 
 "Default" means chosen for simplicity and open to change.
 
@@ -268,6 +269,7 @@ A transfer whose other half isn't in a connected account, such as a payment to a
 | Net worth    | Trend, breakdown by asset and debt type, estimated periods marked         |
 | Transactions | Search, filter, sort, recategorize, unlink transfers, review list         |
 | Investments  | Holdings and allocation across accounts                                   |
+| Insights     | Month in review, recurring charges, category suggestions, questions       |
 | Accounts     | Connections, last updated, connections used, imports, manual assets       |
 | Settings     | Plaid keys, rules, backups, recovery key, light and dark theme            |
 
@@ -284,6 +286,7 @@ Every total on a chart can be opened to show the transactions behind it.
 | 4. Real accounts  | One low-stakes account, then the rest                                                     | A month of one real account matches its statement                             |
 | 5. File import    | CSV, OFX and QFX with preview and undo                                                    | Importing the same file twice adds nothing                                    |
 | 6. Public release | Demo mode, README, license, full history scan for secrets                                 | A new user can run the demo from the README alone                             |
+| 7. Insights       | LLM analysis, designed in [insights.md](insights.md)                                      | Its own build plan is finished                                                |
 
 Phase 4 starts with one account, because each connection is used for good.
 

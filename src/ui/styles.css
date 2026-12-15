@@ -273,7 +273,7 @@ input:user-invalid {
   border-color: var(--problem);
 }
 
-input[type="checkbox"] {
+input:is([type="checkbox"], [type="radio"]) {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
@@ -1073,11 +1073,46 @@ main > .board + :is(.notice, .warning) {
 
 /* Two lists side by side, or one below the other when there is no room. */
 .split,
-.grid {
+/*
+ * Settings reads like a timetable: each group's name on the left, and what it holds on the right.
+ * Each row is only as tall as what it holds, so nothing is left empty beside a long group.
+ */
+.settings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
-  gap: 3rem clamp(2.5rem, 7vw, 6.75rem);
-  align-items: start;
+}
+
+.settings > .section {
+  grid-template-columns: 14rem minmax(0, 36rem);
+  column-gap: 4rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings > .section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Everything after the name fills the right column, one row after another. */
+.settings > .section > * {
+  grid-column: 2;
+}
+
+.settings > .section > h2 {
+  grid-row: 1;
+  grid-column: 1;
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 48rem) {
+  .settings > .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings > .section > * {
+    grid-column: 1;
+  }
 }
 
 .sum + .split {
@@ -1893,4 +1928,199 @@ main:has(.result-bar) {
   .trend {
     background: var(--board);
   }
+}
+
+/* Insights */
+
+.intro {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.intro p {
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+/*
+ * Like the menu, but on the page. The current tab is marked in the text's color, because yellow on
+ * white is too faint for a line.
+ */
+.tabs {
+  /* The menu moves to its own row on narrow screens, but the tabs stay where they are. */
+  order: 0;
+  margin-top: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs a {
+  margin-bottom: -1px;
+}
+
+.tabs a:hover {
+  border-color: var(--muted);
+}
+
+.tabs a[aria-current] {
+  border-color: var(--text);
+}
+
+.insights {
+  max-width: 60rem;
+}
+
+main > .insights {
+  margin-top: 2rem;
+}
+
+.run {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.run > p {
+  max-width: 44rem;
+}
+
+.busy {
+  color: var(--muted);
+}
+
+/* A figure the app worked out, in a sentence the LLM wrote. */
+.fact {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.headline {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.review-text {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+
+.points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* What to act on, then what is only worth knowing. */
+.group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.group + .group,
+.review-text > .group {
+  margin-top: 1rem;
+}
+
+.group > button {
+  justify-self: start;
+}
+
+.recurring .said {
+  margin-top: 0.25rem;
+  color: var(--text);
+}
+
+.recurring .amount {
+  min-width: 6rem;
+  font-weight: 600;
+}
+
+.answer {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.answer-rows {
+  width: 100%;
+  max-width: 32rem;
+  border-collapse: collapse;
+}
+
+.answer-rows th,
+.answer-rows td {
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+
+.answer-rows td {
+  text-align: right;
+}
+
+.preview {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.preview pre {
+  max-height: 24rem;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  overflow: auto;
+  background: var(--tint);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.choices small {
+  display: block;
+}
+
+/* The control lines up with the name, and what was found goes below it. */
+.choices .check {
+  align-items: start;
+}
+
+.choices .check input {
+  margin-top: 0.1875rem;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid var(--muted);
+  background-color: var(--tint);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.consent > p {
+  color: var(--text);
 }

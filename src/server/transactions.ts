@@ -55,6 +55,8 @@ export interface TransactionFilter {
   /** Inclusive, as YYYY-MM-DD. */
   from?: string;
   to?: string;
+  /** Only these transactions, as ids joined by commas. */
+  ids?: string;
   sort?: TransactionSort;
   order?: SortOrder;
   offset?: number;
@@ -119,6 +121,11 @@ export function listTransactions(db: DatabaseSync, filter: TransactionFilter): T
   if (filter.to) {
     conditions.push('date <= :to');
     values.to = filter.to;
+  }
+
+  if (filter.ids) {
+    const ids = filter.ids.split(',').map(Number).filter(Number.isSafeInteger);
+    conditions.push(`id IN (${ids.join(', ') || 'NULL'})`);
   }
 
   const where = conditions.join(' AND ');

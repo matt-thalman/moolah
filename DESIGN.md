@@ -312,7 +312,7 @@ A screen starts with the board. Under the menu, it holds what the screen is abou
 
 Below it comes the title. On Cash flow, Net worth, Investments and Transactions, totals sit beside it in a grid of 12 columns with 1.5rem between them. The title takes four, the main amount three, and the smaller totals the last five. Their names, amounts and remarks line up across the row.
 
-Lists come next, side by side. On Cash flow and Net worth, the first takes seven of the same 12 columns and the second five. Accounts and Settings use equal columns, which wrap when they would be narrower than 26rem.
+Lists come next, side by side. On Cash flow and Net worth, the first takes seven of the same 12 columns and the second five. Settings is one group to a row, like a timetable: the group's name in a 14rem column on the left and what it holds in a 36rem column on the right, with a thin line between rows. Below 48rem the name goes above.
 
 The room between things shows what belongs together:
 

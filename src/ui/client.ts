@@ -17,6 +17,17 @@ import type {
   Undoable,
 } from '../core/api.ts';
 import type { Category, CategoryKind, Rule } from '../core/classify.ts';
+import type {
+  CommandSettings,
+  Decision,
+  InsightInfo,
+  InsightKind,
+  InsightsOverview,
+  InsightsSettings,
+  Preview,
+  ProgramInfo,
+  TestResult,
+} from '../core/insights/types.ts';
 import type { Balance } from '../core/netWorth.ts';
 
 export class SignedOutError extends Error {}
@@ -152,6 +163,13 @@ export async function setCategory(id: number, categoryId: string | null): Promis
   return (await request(`transactions/${id}/category`, 'POST', { categoryId })).json();
 }
 
+/** Sets the category of several transactions as one change, which can be undone. */
+export async function setCategories(
+  changes: { id: number; categoryId: string }[],
+): Promise<Undoable> {
+  return (await request('transactions/categories', 'POST', { changes })).json();
+}
+
 /** Undoes the latest change to a category, a transfer or a rule. */
 export async function undo(undoId: number): Promise<void> {
   await request('undo', 'POST', { undoId });
@@ -234,4 +252,57 @@ export async function removeAsset(id: number): Promise<void> {
 
 export async function getInvestments(): Promise<Investments> {
   return (await request('investments', 'GET')).json();
+}
+
+export async function getInsights(): Promise<InsightsOverview> {
+  return (await request('insights', 'GET')).json();
+}
+
+export async function getInsight(id: number): Promise<InsightInfo> {
+  return (await request(`insights/${id}`, 'GET')).json();
+}
+
+export async function getInsightsSettings(): Promise<InsightsSettings> {
+  return (await request('insights/settings', 'GET')).json();
+}
+
+/** `agree` says that you agreed, on screen, to where the data goes. */
+export async function saveInsightsSettings(
+  settings: CommandSettings & { enabled: boolean; agree?: boolean },
+): Promise<InsightsSettings> {
+  return (await request('insights/settings', 'POST', settings)).json();
+}
+
+/** Looks for each command on this computer. */
+export async function findPrograms(): Promise<ProgramInfo[]> {
+  return (await request('insights/programs', 'POST')).json();
+}
+
+/** Runs the command with made-up figures. */
+export async function testCommand(settings: CommandSettings): Promise<TestResult> {
+  return (await request('insights/test', 'POST', settings)).json();
+}
+
+/** What a run would send, without sending it. */
+export async function previewInsight(kind: InsightKind, subject: string | null): Promise<Preview> {
+  return (await request('insights/preview', 'POST', { kind, subject })).json();
+}
+
+/** Starts a run, which finishes in the background. Returns its id. */
+export async function runInsight(kind: InsightKind, subject: string | null): Promise<number> {
+  const { id } = await (await request('insights/run', 'POST', { kind, subject })).json();
+  return id;
+}
+
+export async function cancelInsight(id: number): Promise<void> {
+  await request(`insights/${id}/cancel`, 'POST');
+}
+
+/** Records what you decided about suggestions, by transaction id or `rule:<text>`. Null forgets it. */
+export async function decideSuggestions(
+  id: number,
+  keys: string[],
+  decision: Decision | null,
+): Promise<void> {
+  await request(`insights/${id}/decide`, 'POST', { keys, decision });
 }

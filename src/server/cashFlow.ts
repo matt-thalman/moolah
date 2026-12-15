@@ -149,6 +149,35 @@ export function setCategory(db: DatabaseSync, id: number, categoryId: string | n
   return undo;
 }
 
+/** Records the user's category for several transactions at once, as one change. */
+export function setCategories(
+  db: DatabaseSync,
+  changes: { id: number; categoryId: string }[],
+): Undo {
+  const undo = rememberDecisions(
+    db,
+    changes.map(({ id }) => id),
+  );
+  inTransaction(db, () => {
+    const save = db.prepare(
+      `INSERT INTO transaction_edits (transaction_id, category_id) VALUES (?, ?)
+       ON CONFLICT (transaction_id) DO UPDATE SET category_id = excluded.category_id`,
+    );
+    const reject = db.prepare(
+      `UPDATE transfer_links SET status = 'rejected'
+       WHERE status = 'confirmed' AND (out_id = :id OR in_id = :id)`,
+    );
+    for (const { id, categoryId } of changes) {
+      requireTransaction(db, id);
+      const { kind } = requireCategory(db, categoryId);
+      save.run(id, categoryId);
+      if (kind !== 'transfer') reject.run({ id });
+    }
+    reclassify(db);
+  });
+  return undo;
+}
+
 /** Records whether two transactions are one transfer. */
 export function decideTransfer(
   db: DatabaseSync,

@@ -11,6 +11,7 @@ A local-only personal finance app. One Node process serves a React UI on 127.0.0
 - Never connect a real bank or enter a Production secret. Each real connection permanently uses one of 10.
 - Use only made-up or Plaid Sandbox data in tests, screenshots and docs.
 - Never log amounts, descriptions, account names, tokens or keys.
+- Run a real LLM only on the demo's or Plaid Sandbox's data, and never keep or log what it prints.
 - This repo is meant to be public. Keep names, email addresses and private URLs out of it.
 
 ## Commands
@@ -27,6 +28,10 @@ A local-only personal finance app. One Node process serves a React UI on 127.0.0
 - `src/server/plaid.ts`: the only module that knows about Plaid. It calls the web API directly because Plaid's npm package takes about 20 seconds to load.
 - `src/server/plaidSetup.ts`: Plaid's keys, and whether a data folder belongs to test banks or real ones.
 - `test/fakePlaid.ts`: a simulated Plaid server. Tests never contact the real one.
+- `src/server/llm.ts`: the only module that runs an LLM command for Insights. Its options keep the command from using tools or saving a copy.
+- `src/server/insights.ts`: gathers each analysis's data, runs it and saves the result. See `docs/insights.md`.
+- `src/core/insights`: what each analysis sends and expects back. The app works out every figure, and the LLM refers to them as `{f1}`.
+- `test/fakeLlm.ts`: a stand-in LLM command. Tests never run a real one.
 - `src/server/classification.ts`: works out each transaction's category and whether it counts as income, spending or a transfer.
 - `src/server/demo.ts`: the demo's made-up finances. README's screenshots come from it.
 - `src/core/netWorth.ts`: works out what each account or asset was worth on any day.

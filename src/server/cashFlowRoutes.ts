@@ -10,6 +10,7 @@ import {
   getReview,
   getRuleReach,
   saveRule,
+  setCategories,
   setCategory,
   type Undo,
 } from './cashFlow.ts';
@@ -69,6 +70,7 @@ export function addCashFlowRoutes(app: FastifyInstance, { db }: Store): void {
             sort: { enum: TRANSACTION_SORTS },
             order: { enum: ['asc', 'desc'] },
             offset: { type: 'integer', minimum: 0 },
+            ids: { type: 'string', pattern: '^\\d+(,\\d+){0,199}$' },
           },
         },
       },
@@ -85,6 +87,23 @@ export function addCashFlowRoutes(app: FastifyInstance, { db }: Store): void {
       },
     },
     async (request) => keep(setCategory(db, request.params.id, request.body.categoryId)),
+  );
+
+  app.post<{ Body: { changes: { id: number; categoryId: string }[] } }>(
+    '/api/transactions/categories',
+    {
+      schema: {
+        body: object({
+          changes: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 500,
+            items: object({ id, categoryId: text }),
+          },
+        }),
+      },
+    },
+    async (request) => keep(setCategories(db, request.body.changes)),
   );
 
   app.post<{ Body: { outId: number; inId: number; isTransfer: boolean } }>(

@@ -25,7 +25,8 @@ import {
 
 /** Waits for a pause in typing before searching. */
 const TYPING_PAUSE_MS = 200;
-const NO_FILTERS = { search: '', accountId: '', category: '', flow: '', from: '', to: '' };
+/** `ids` shows only the transactions behind a result in Insights. */
+const NO_FILTERS = { search: '', accountId: '', category: '', flow: '', from: '', to: '', ids: '' };
 type Filters = typeof NO_FILTERS;
 interface Sorting {
   sort: TransactionSort;
@@ -248,6 +249,14 @@ export function Transactions(props: Props) {
             {page && busy && ' · updating…'}
           </p>
           {back && <a href={back.href}>{back.label}</a>}
+          {filters.ids && (
+            <p>
+              Only those from Insights.{' '}
+              <button type="button" className="link-button" onClick={() => set({ ids: '' })}>
+                Show all
+              </button>
+            </p>
+          )}
         </div>
         <Totals role="status" figures={total ? [{ name: 'Total', amount: total }] : []} />
       </div>

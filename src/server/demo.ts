@@ -180,6 +180,20 @@ function makeEntries(today: string): Entry[] {
     if (day === 21 && month % 4 === 1) {
       add(CARD, date, between(25, 60), 'Everything Store', 'GENERAL_MERCHANDISE OTHER');
     }
+    // Subscriptions for Insights to find: one went up, two overlap, one is yearly, one stopped.
+    if (day === 3)
+      buy(date, back < 120 ? 11.99 : 10.99, 'Melody Stream', 'ENTERTAINMENT MUSIC_AND_AUDIO');
+    if (day === 19 && back < 300)
+      buy(date, 9.99, 'Tunewave Music', 'ENTERTAINMENT MUSIC_AND_AUDIO');
+    if (date.slice(5) === '05-10') {
+      buy(date, 99, 'CloudVault Storage', 'GENERAL_SERVICES OTHER_GENERAL_SERVICES');
+    }
+    if (day === 2 && back > 100)
+      buy(date, 39, 'FitLife Gym', 'PERSONAL_CARE GYMS_AND_FITNESS_CENTERS');
+    if (back === 160 || back === 430) {
+      buy(date, 4.85, 'Foreign Transaction Fee', 'BANK_FEES FOREIGN_TRANSACTION_FEES');
+    }
+    if (back === 200) buy(date, 35, 'Late Payment Fee', 'BANK_FEES LATE_FEES');
     for (const { account, dollars } of entries.slice(before)) if (account === CARD) owed -= dollars;
 
     if (day === 1) {
@@ -191,6 +205,8 @@ function makeEntries(today: string): Entry[] {
       add(CHECKING, date, bill, 'City Power', 'RENT_AND_UTILITIES GAS_AND_ELECTRICITY');
     }
     if (day === 6) add(CHECKING, date, -65, 'Example Fiber', 'RENT_AND_UTILITIES INTERNET');
+    // Without a category, as payments by bank transfer often are.
+    if (day === 10 && back < 180) add(CHECKING, date, -850, 'Sunrise Daycare');
     if (day === 7) {
       add(CHECKING, date, -400, 'Transfer to Savings', 'TRANSFER_OUT ACCOUNT_TRANSFER');
       add(SAVINGS, date, 400, 'Transfer from Checking', 'TRANSFER_IN ACCOUNT_TRANSFER');
@@ -223,6 +239,8 @@ function makeEntries(today: string): Entry[] {
   add(CHECKING, addDays(today, -16), -250, 'External Transfer', 'TRANSFER_OUT ACCOUNT_TRANSFER');
   add(CHECKING, addDays(today, -5), -48, 'Riverbend Studio');
   add(CHECKING, addDays(today, -33), -48, 'Riverbend Studio');
+  add(CHECKING, addDays(today, -45), -180, 'Paws and Claws Vet');
+  add(CHECKING, addDays(today, -70), -200, 'Check 1042');
   entries.push({
     account: CARD,
     date: today,

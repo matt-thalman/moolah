@@ -8,6 +8,7 @@ import { createBackup, listBackups } from './backup.ts';
 import { addCashFlowRoutes } from './cashFlowRoutes.ts';
 import { countConnectionsUsed } from './connections.ts';
 import { addImportRoutes } from './importRoutes.ts';
+import { addInsightRoutes } from './insightRoutes.ts';
 import { addNetWorthRoutes } from './netWorthRoutes.ts';
 import { type PlaidEnvironment, plaidStatus } from './plaidSetup.ts';
 import { confirmRecoveryKey, isRecoveryKeySaved } from './recoveryKey.ts';
@@ -121,6 +122,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   addImportRoutes(app, store);
   addCashFlowRoutes(app, store);
   addNetWorthRoutes(app, store);
+  addInsightRoutes(app, store, mode);
 
   app.setErrorHandler<FastifyError>((error, _request, reply) => {
     if (error instanceof UserError) return reply.code(400).send({ error: error.message });

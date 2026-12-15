@@ -3,6 +3,7 @@ import type { AppStatus } from '../core/api.ts';
 import type { Category } from '../core/classify.ts';
 import { backUpNow } from './client.ts';
 import { formatDateTime } from './format.ts';
+import { InsightsSettings } from './InsightsSettings.tsx';
 import { PlaidKeys } from './PlaidKeys.tsx';
 import { RecoveryKey } from './RecoveryKey.tsx';
 import { Rules } from './Rules.tsx';
@@ -51,11 +52,12 @@ export function Settings({ status, categories, onChange, onCategoriesChange }: P
         </p>
       )}
 
-      <div className="grid">
+      <div className="settings">
         {/* First while nothing works without them, and out of the way after that. */}
         {status.plaid === 'needs-keys' && !isDemo && plaidKeys}
         <Rules categories={categories} onCategoriesChange={onCategoriesChange} />
         {status.plaid === 'ready' && plaidKeys}
+        <InsightsSettings status={status} />
 
         <section className="section">
           <h2>Your data</h2>
