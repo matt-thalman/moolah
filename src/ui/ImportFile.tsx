@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import type { ConnectionInfo, ImportInfo, ImportPreview, ImportRow } from '../core/api.ts';
 import { type Columns, canRead } from '../core/importFile.ts';
 import { getImports, importFile, messageFor, previewImport, undoImport } from './client.ts';
+import { useQuestion } from './focus.ts';
 import { accountLabel, formatDateTime, formatDay, formatMoney } from './format.ts';
 
 const MOST_BYTES = 5 * 1024 * 1024;
@@ -131,8 +132,10 @@ export function ImportFile({ connections, accountNames, accountId, onChange }: P
         <div>
           <h1>Import a file</h1>
           <p>Add older transactions that your bank's connection didn't include.</p>
+          <p>
+            <a href="#accounts">Back to Accounts</a>
+          </p>
         </div>
-        <a href="#accounts">Back to Accounts</a>
       </div>
       {problem && (
         <p className="warning" role="alert">
@@ -148,7 +151,7 @@ export function ImportFile({ connections, accountNames, accountId, onChange }: P
         )}
       </div>
 
-      <section className="card wide">
+      <section className="section">
         <div className="filters">
           <label className="grow">
             Account
@@ -234,9 +237,9 @@ export function ImportFile({ connections, accountNames, accountId, onChange }: P
       </section>
 
       {imports.length > 0 && (
-        <section className="card wide spaced">
+        <section className="section">
           <h2>Files you've imported</h2>
-          <ul className="accounts">
+          <ul className="lines">
             {imports.map((info) => (
               <PastImport
                 key={info.id}
@@ -436,7 +439,7 @@ interface PastImportProps {
 }
 
 function PastImport({ info, account, disabled, onUndo }: PastImportProps) {
-  const [confirming, setConfirming] = useState(false);
+  const { isAsking, button, question, ask, cancel, finish } = useQuestion<HTMLElement>();
   return (
     <li>
       <span>
@@ -445,23 +448,30 @@ function PastImport({ info, account, disabled, onUndo }: PastImportProps) {
           {account} · {count(info.count)}, {formatDay(info.from)} to {formatDay(info.to)} · imported{' '}
           {formatDateTime(info.importedAt)}
         </small>
-        {confirming && (
-          <small role="alert">
+        {isAsking && (
+          <small ref={question} tabIndex={-1}>
             This removes those transactions and any categories you chose for them.
           </small>
         )}
       </span>
-      {confirming ? (
+      {isAsking ? (
         <span className="actions">
-          <button type="button" disabled={disabled} onClick={onUndo}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => {
+              finish();
+              onUndo();
+            }}
+          >
             Remove them
           </button>
-          <button type="button" onClick={() => setConfirming(false)}>
+          <button type="button" onClick={cancel}>
             Keep them
           </button>
         </span>
       ) : (
-        <button type="button" disabled={disabled} onClick={() => setConfirming(true)}>
+        <button type="button" ref={button} disabled={disabled} onClick={ask}>
           Undo
         </button>
       )}

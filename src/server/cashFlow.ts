@@ -1,15 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CashFlow, Review } from '../core/api.ts';
+import type { CashFlow, Review, RuleReach } from '../core/api.ts';
 import { type CashFlowSum, totalMonths } from '../core/cashFlow.ts';
 import type { CategoryKind } from '../core/classify.ts';
-import { reclassify } from './classification.ts';
+import { previewRule, reclassify } from './classification.ts';
 import { inTransaction } from './database.ts';
 import { TRANSACTION_VIEW, toTransactionInfo } from './transactions.ts';
 import { UserError } from './userError.ts';
 
 const CURRENCY = 'USD';
 const REVIEW_LIST_SIZE = 50;
+
+/** Puts back what was there before a change. */
+export type Undo = () => void;
 
 export function getCashFlow(db: DatabaseSync, lastMonth: string): CashFlow {
   const counted = `transactions JOIN classifications ON transaction_id = transactions.id
@@ -48,6 +51,18 @@ export function getReview(db: DatabaseSync, settledBefore: string): Review {
     .prepare(`WITH ${TRANSACTION_VIEW} SELECT count(*) AS n ${unmatched}`)
     .get(settledBefore)?.n as number;
 
+  const months = db
+    .prepare(
+      `WITH ${TRANSACTION_VIEW}
+       SELECT substr(date, 1, 7) AS month FROM transactions WHERE id IN (
+         SELECT out_id FROM transfer_links WHERE status = 'suggested'
+         UNION SELECT in_id FROM transfer_links WHERE status = 'suggested'
+       )
+       UNION SELECT substr(date, 1, 7) ${unmatched} ORDER BY month`,
+    )
+    .all(settledBefore)
+    .map(({ month }) => month as string);
+
   const find = db.prepare(`WITH ${TRANSACTION_VIEW} SELECT * FROM view WHERE id = ?`);
   const read = (id: unknown) => {
     const row = find.get(id as number);
@@ -66,11 +81,51 @@ export function getReview(db: DatabaseSync, settledBefore: string): Review {
       .all(settledBefore)
       .map(toTransactionInfo),
     total: suggested.length + unmatchedCount,
+    months,
   };
 }
 
+/** Remembers everything the user has decided about these transactions. */
+function rememberDecisions(db: DatabaseSync, ids: number[]): Undo {
+  const readEdit = db.prepare('SELECT category_id FROM transaction_edits WHERE transaction_id = ?');
+  const readLinks = db.prepare(
+    `SELECT out_id, in_id, status FROM transfer_links
+     WHERE status IN ('confirmed', 'rejected') AND (out_id = :id OR in_id = :id)`,
+  );
+  const edits = ids.flatMap((id) => {
+    const edit = readEdit.get(id);
+    return edit ? [{ id, categoryId: edit.category_id as string }] : [];
+  });
+  const links = ids.flatMap((id) => readLinks.all({ id }));
+
+  return () =>
+    inTransaction(db, () => {
+      // The app's own links are worked out again below. Until then, one could be in the way.
+      db.exec("DELETE FROM transfer_links WHERE status IN ('automatic', 'suggested')");
+      for (const id of ids) {
+        db.prepare('DELETE FROM transaction_edits WHERE transaction_id = ?').run(id);
+        db.prepare('DELETE FROM transfer_links WHERE out_id = :id OR in_id = :id').run({ id });
+      }
+      // A sync may have removed a pending transaction since.
+      const addEdit = db.prepare(
+        `INSERT INTO transaction_edits (transaction_id, category_id)
+         SELECT id, :categoryId FROM transactions WHERE id = :id`,
+      );
+      for (const edit of edits) addEdit.run(edit);
+      // Ignores a repeat, because a link between two of these was read from both sides.
+      const addLink = db.prepare(
+        `INSERT OR IGNORE INTO transfer_links (out_id, in_id, status)
+         SELECT o.id, i.id, :status FROM transactions o JOIN transactions i
+         WHERE o.id = :out_id AND i.id = :in_id`,
+      );
+      for (const link of links) addLink.run(link);
+      reclassify(db);
+    });
+}
+
 /** Records the user's category for one transaction, or returns it to automatic with null. */
-export function setCategory(db: DatabaseSync, id: number, categoryId: string | null): void {
+export function setCategory(db: DatabaseSync, id: number, categoryId: string | null): Undo {
+  const undo = rememberDecisions(db, [id]);
   inTransaction(db, () => {
     requireTransaction(db, id);
     if (categoryId === null) {
@@ -91,13 +146,15 @@ export function setCategory(db: DatabaseSync, id: number, categoryId: string | n
     }
     reclassify(db);
   });
+  return undo;
 }
 
 /** Records whether two transactions are one transfer. */
 export function decideTransfer(
   db: DatabaseSync,
   { outId, inId, isTransfer }: { outId: number; inId: number; isTransfer: boolean },
-): void {
+): Undo {
+  const undo = rememberDecisions(db, [outId, inId]);
   inTransaction(db, () => {
     const pair = db
       .prepare(
@@ -122,6 +179,7 @@ export function decideTransfer(
     ).run(outId, inId, isTransfer ? 'confirmed' : 'rejected');
     reclassify(db);
   });
+  return undo;
 }
 
 export function addCategory(db: DatabaseSync, name: string, kind: CategoryKind): string {
@@ -135,19 +193,38 @@ export function addCategory(db: DatabaseSync, name: string, kind: CategoryKind):
   return id;
 }
 
+export function getRuleReach(db: DatabaseSync, text: string, categoryId: string): RuleReach {
+  requireCategory(db, categoryId);
+  return previewRule(db, requireRuleText(text), categoryId);
+}
+
 /** Adds a rule, or changes the category of the one with the same text. */
-export function saveRule(db: DatabaseSync, text: string, categoryId: string): void {
-  const trimmed = text.trim();
-  // Shorter text would match almost everything.
-  if (trimmed.length < 2) throw new UserError('Enter at least two characters to look for.');
+export function saveRule(
+  db: DatabaseSync,
+  text: string,
+  categoryId: string,
+): { undo: Undo; changed: number } {
+  const trimmed = requireRuleText(text);
+  const { count } = getRuleReach(db, trimmed, categoryId);
+  const before = db.prepare('SELECT category_id FROM rules WHERE text = ?').get(trimmed);
+  const write = (category: string) =>
+    db
+      .prepare(
+        `INSERT INTO rules (text, category_id) VALUES (?, ?)
+         ON CONFLICT (text) DO UPDATE SET category_id = excluded.category_id`,
+      )
+      .run(trimmed, category);
   inTransaction(db, () => {
-    requireCategory(db, categoryId);
-    db.prepare(
-      `INSERT INTO rules (text, category_id) VALUES (?, ?)
-       ON CONFLICT (text) DO UPDATE SET category_id = excluded.category_id`,
-    ).run(trimmed, categoryId);
+    write(categoryId);
     reclassify(db);
   });
+  const undo = () =>
+    inTransaction(db, () => {
+      if (before) write(before.category_id as string);
+      else db.prepare('DELETE FROM rules WHERE text = ?').run(trimmed);
+      reclassify(db);
+    });
+  return { undo, changed: count };
 }
 
 export function deleteRule(db: DatabaseSync, id: number): void {
@@ -155,6 +232,13 @@ export function deleteRule(db: DatabaseSync, id: number): void {
     db.prepare('DELETE FROM rules WHERE id = ?').run(id);
     reclassify(db);
   });
+}
+
+function requireRuleText(text: string): string {
+  const trimmed = text.trim();
+  // Shorter text would match almost everything.
+  if (trimmed.length < 2) throw new UserError('Enter at least two characters to look for.');
+  return trimmed;
 }
 
 function requireTransaction(db: DatabaseSync, id: number): void {

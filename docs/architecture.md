@@ -238,6 +238,8 @@ A transfer whose other half isn't in a connected account, such as a payment to a
 
 **Plaid's vague categories aren't trusted.** Payment apps, wires and deposits are called transfers by Plaid but are often real spending or income. They start out uncategorized.
 
+**The latest change can be undone.** The app remembers what you had decided before a change to a category, a transfer or a rule, until you make another change or stop the app. Undoing puts those decisions back.
+
 **Classifications are rebuilt, not edited.** The app works them out again from the source data, edits, rules and your transfer decisions after every change. This takes about a second for 30,000 transactions.
 
 **Not built yet:** notes on transactions, linking two transactions that the app didn't suggest (give both the Transfer category instead), and renaming or deleting categories.
@@ -264,7 +266,7 @@ A transfer whose other half isn't in a connected account, such as a payment to a
 | Overview     | Net worth, this month's cash flow, accounts needing attention (not built) |
 | Cash flow    | Income and spending by month, with each bar opening its transactions      |
 | Net worth    | Trend, breakdown by asset and debt type, estimated periods marked         |
-| Transactions | Search, filter, recategorize, link or unlink transfers, review list       |
+| Transactions | Search, filter, sort, recategorize, unlink transfers, review list         |
 | Investments  | Holdings and allocation across accounts                                   |
 | Accounts     | Connections, last updated, connections used, imports, manual assets       |
 | Settings     | Plaid keys, rules, backups, recovery key, light and dark theme            |

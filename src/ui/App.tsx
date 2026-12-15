@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import type { AppStatus } from '../core/api.ts';
 import type { Category } from '../core/classify.ts';
 import { Accounts } from './Accounts.tsx';
+import { addressOf, useAddress } from './address.ts';
 import { CashFlow } from './CashFlow.tsx';
 import { getCategories, getStatus, SignedOutError } from './client.ts';
 import { actionFor } from './connectionHealth.ts';
@@ -19,28 +20,35 @@ import { isBusy, useConnections } from './useConnections.ts';
 const SCREENS = {
   'cash-flow': 'Cash flow',
   'net-worth': 'Net worth',
-  investments: 'Investments',
   transactions: 'Transactions',
+  investments: 'Investments',
   accounts: 'Accounts',
   settings: 'Settings',
 };
 
-/** Screens that are reached from another one instead of the menu. */
-const INNER_SCREENS = ['review', 'item', 'import'];
+/**
+ * Screens that are reached from another one instead of the menu. Their names end up in the browser's
+ * history, which may be synced elsewhere, so they never include an account's name.
+ */
+const INNER_SCREENS = {
+  review: 'Review transfers',
+  item: 'Account or asset',
+  import: 'Import a file',
+};
+/** The menu item that each of those belongs to. */
+const PARENTS: Record<string, string> = {
+  review: 'cash-flow',
+  item: 'net-worth',
+  import: 'accounts',
+};
+const TITLES: Record<string, string> = { ...SCREENS, ...INNER_SCREENS };
 /** Screens that are useful before anything is connected. */
 const ALWAYS_USEFUL = ['net-worth', 'item', 'accounts', 'settings'];
-
-/** An address such as `#transactions?flow=income` names a screen and what to show on it. */
-function currentLocation(): { screen: string; query: string } {
-  const [name = '', query = ''] = window.location.hash.slice(1).split('?');
-  const known = Object.hasOwn(SCREENS, name) || INNER_SCREENS.includes(name);
-  return { screen: known ? name : 'cash-flow', query };
-}
 
 export function App() {
   const [status, setStatus] = useState<AppStatus>();
   const [problem, setProblem] = useState<'signed-out' | 'unreachable'>();
-  const [location, setLocation] = useState(currentLocation);
+  const [address, changeAddress] = useAddress();
   const [categories, setCategories] = useState<Category[]>();
 
   const refresh = useCallback(async () => {
@@ -54,12 +62,6 @@ export function App() {
 
   useEffect(() => {
     void refresh();
-    const onNavigate = () => {
-      setLocation(currentLocation());
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener('hashchange', onNavigate);
-    return () => window.removeEventListener('hashchange', onNavigate);
   }, [refresh]);
 
   const ready = !problem && status?.recoveryKeySaved === true;
@@ -74,7 +76,8 @@ export function App() {
     await Promise.all([refresh(), refreshConnections()]);
   };
 
-  const { screen, query } = location;
+  const { query, search, visit, cashFlowQuery } = address;
+  const screen = Object.hasOwn(TITLES, address.screen) ? address.screen : 'cash-flow';
   const needAction = (connections ?? []).filter((connection) => actionFor(connection));
   const accounts = (connections ?? []).flatMap((connection) =>
     connection.accounts.map(({ id, ...account }) => ({
@@ -88,15 +91,25 @@ export function App() {
   const version = (connections ?? []).map(({ lastSyncedAt }) => lastSyncedAt).join();
   const isEmpty = connections?.length === 0;
 
+  const title = ready ? TITLES[screen] : undefined;
+  useEffect(() => {
+    document.title = title ? `${title} · Finance Tracker` : 'Finance Tracker';
+  }, [title]);
+
   return (
     <>
       <header className="top">
-        <img src="/icon.svg" alt="" width="28" height="28" />
         <strong className="brand">Finance Tracker</strong>
         {ready && (
           <nav>
             {Object.entries(SCREENS).map(([name, label]) => (
-              <a key={name} href={`#${name}`} aria-current={name === screen ? 'page' : undefined}>
+              <a
+                key={name}
+                data-label={label}
+                // Returns to the month that was being looked at.
+                href={addressOf(name, name === 'cash-flow' ? cashFlowQuery : '')}
+                aria-current={name === screen ? 'page' : PARENTS[screen] === name || undefined}
+              >
                 {label}
               </a>
             ))}
@@ -104,8 +117,15 @@ export function App() {
         )}
         {status?.mode === 'development' && <span className="badge">Test data</span>}
         {status?.mode === 'demo' && <span className="badge">Demo · made-up data</span>}
+        {ready && needAction.length > 0 && screen !== 'accounts' && (
+          <p className="attention">
+            <strong>Needs attention:</strong>{' '}
+            {needAction.map(({ institution }) => institution).join(', ')}.{' '}
+            <a href="#accounts">See what to do in Accounts</a>
+          </p>
+        )}
       </header>
-      <main>
+      <main tabIndex={-1} aria-label={title}>
         {problem === 'signed-out' && (
           <Message title="Open the app from the terminal">
             This window isn't signed in. Use the link shown in the terminal where Finance Tracker is
@@ -120,15 +140,14 @@ export function App() {
         {!problem && status && !status.recoveryKeySaved && <Setup onDone={refresh} />}
         {ready && status && connections && categories && (
           <>
-            {needAction.length > 0 && screen !== 'accounts' && (
-              <p className="warning">
-                Needs attention: {needAction.map(({ institution }) => institution).join(', ')}.{' '}
-                <a href="#accounts">See what to do in Accounts</a>
-              </p>
-            )}
             {isEmpty && !ALWAYS_USEFUL.includes(screen) && <NoAccounts />}
             {screen === 'cash-flow' && !isEmpty && (
-              <CashFlow categoryNames={categoryNames} version={version} />
+              <CashFlow
+                query={query}
+                onQueryChange={changeAddress}
+                categoryNames={categoryNames}
+                version={version}
+              />
             )}
             {screen === 'net-worth' && <NetWorth version={version} />}
             {screen === 'item' && (
@@ -150,6 +169,7 @@ export function App() {
             {screen === 'investments' && !isEmpty && <Investments version={version} />}
             {screen === 'review' && !isEmpty && (
               <ReviewTransfers
+                cashFlowQuery={cashFlowQuery}
                 categories={categories}
                 accountNames={accountNames}
                 version={version}
@@ -157,8 +177,11 @@ export function App() {
             )}
             {screen === 'transactions' && !isEmpty && (
               <Transactions
-                key={query}
+                key={visit}
                 query={query}
+                search={search}
+                onQueryChange={changeAddress}
+                cashFlowQuery={cashFlowQuery}
                 accountNames={accountNames}
                 categories={categories}
                 busy={connections.some(isBusy)}
@@ -185,7 +208,7 @@ export function App() {
 
 function NoAccounts() {
   return (
-    <section className="card narrow">
+    <section className="section narrow">
       <h1>Nothing to show yet</h1>
       <p>Connect an account to see your cash flow, investments and transactions.</p>
       <a className="button primary" href="#accounts">
@@ -197,7 +220,7 @@ function NoAccounts() {
 
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="card narrow" role="alert">
+    <section className="section narrow" role="alert">
       <h1>{title}</h1>
       <p>{children}</p>
     </section>

@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react';
 import type { Investments as Data, HoldingInfo, InvestmentAccount } from '../core/api.ts';
 import type { SecurityType } from '../core/model.ts';
 import { getInvestments, messageFor } from './client.ts';
-import { accountLabel, formatDay, formatMoney, formatNumber, formatPercent } from './format.ts';
+import { Figure } from './Figure.tsx';
+import {
+  accountLabel,
+  formatDay,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatPrice,
+} from './format.ts';
 
 const CURRENCY = 'USD';
 /** Differences below this are only rounding. */
@@ -56,14 +64,16 @@ export function Investments({ version }: { version: string }) {
 
   return (
     <>
-      <div className="heading">
+      {data.holdings.length > 0 && <Allocation accounts={inDollars} />}
+      <div className="sum">
         <h1>Investments</h1>
-        {accounts.length > 0 && <p>{formatMoney(total, CURRENCY)} in total</p>}
+        {accounts.length > 0 && (
+          <Figure name="Total" amount={formatMoney(total, CURRENCY)} isMain />
+        )}
       </div>
       {accounts.length === 0 && (
         <p className="empty">None of your connected accounts are investment accounts.</p>
       )}
-      {data.holdings.length > 0 && <Allocation accounts={inDollars} />}
       <div className="stack">
         {accounts.map(({ account, holdings, unlisted }) => (
           <Account key={account.id} account={account} holdings={holdings} unlisted={unlisted} />
@@ -103,23 +113,21 @@ function Allocation({ accounts }: { accounts: AccountHoldings[] }) {
   }
   const groups = [...sums].filter(([, cents]) => cents !== 0).sort(([, a], [, b]) => b - a);
   const total = groups.reduce((sum, [, cents]) => sum + cents, 0);
-  const largest = Math.max(...groups.map(([, cents]) => cents), 1);
   return (
-    <section className="card wide allocation">
-      <h2>By type</h2>
-      <ul className="breakdown">
+    <section className="board" aria-label="By type">
+      <ul className="types">
         {groups.map(([label, cents]) => (
           <li key={label}>
-            <div>
-              <span>
-                {label} {total > 0 && <small>{formatPercent(cents / total)}</small>}
-              </span>
-              <span className="amount">{formatMoney(cents, CURRENCY)}</span>
+            <span className="name">
+              {label} {total > 0 && <small>{formatPercent(cents / total)}</small>}
+            </span>
+            <strong>{formatMoney(cents, CURRENCY)}</strong>
+            <span className="share">
               <span
                 className="bar income"
-                style={{ width: `${(Math.max(cents, 0) / largest) * 100}%` }}
+                style={{ width: `${(Math.max(cents, 0) / Math.max(total, 1)) * 100}%` }}
               />
-            </div>
+            </span>
           </li>
         ))}
       </ul>
@@ -130,12 +138,11 @@ function Allocation({ accounts }: { accounts: AccountHoldings[] }) {
 function Account({ account, holdings, unlisted }: AccountHoldings) {
   const note = describe(account, holdings.length);
   return (
-    <section className="card wide">
-      <div className="heading">
-        <div>
-          <h2>{accountLabel(account)}</h2>
-          <p>{account.institution}</p>
-        </div>
+    <section className="section">
+      <div className="title leading">
+        <h2>
+          {accountLabel(account)} <small>{account.institution}</small>
+        </h2>
         <strong className="amount">
           {account.balanceCents === null
             ? 'No balance'
@@ -165,9 +172,20 @@ function Account({ account, holdings, unlisted }: AccountHoldings) {
                   {holding.ticker && holding.ticker !== holding.name && (
                     <small> {holding.ticker}</small>
                   )}
+                  {/* Only for narrow or zoomed windows, where these columns don't fit. */}
+                  <small className="holding-details">
+                    <span>Quantity {formatNumber(holding.quantity)}</span>{' '}
+                    <span>Price {formatPrice(holding.price, holding.currency)}</span>{' '}
+                    <span>
+                      Cost{' '}
+                      {holding.costCents === null
+                        ? '–'
+                        : formatMoney(holding.costCents, holding.currency)}
+                    </span>
+                  </small>
                 </td>
                 <td className="amount">{formatNumber(holding.quantity)}</td>
-                <td className="amount">{formatNumber(holding.price)}</td>
+                <td className="amount">{formatPrice(holding.price, holding.currency)}</td>
                 <td className="amount">
                   {holding.costCents === null
                     ? '–'

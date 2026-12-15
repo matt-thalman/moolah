@@ -17,7 +17,7 @@ export function Setup({ onDone }: { onDone: () => Promise<void> }) {
   }
 
   return (
-    <section className="card narrow">
+    <section className="section narrow">
       <h1>Save your recovery key</h1>
       <p>
         You'll need this key to open your backups on another computer, or if this one loses its

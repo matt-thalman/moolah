@@ -127,6 +127,11 @@ export interface TransactionInfo {
   transfer: { transactionId: number; accountId: number } | null;
 }
 
+/** The columns that a list of transactions can be sorted by. */
+export const TRANSACTION_SORTS = ['date', 'description', 'category', 'account', 'amount'] as const;
+export type TransactionSort = (typeof TRANSACTION_SORTS)[number];
+export type SortOrder = 'asc' | 'desc';
+
 export interface TransactionPage {
   transactions: TransactionInfo[];
   /** How many match in total, across all pages. */
@@ -144,6 +149,18 @@ export interface CashFlow {
   hasOtherCurrencies: boolean;
 }
 
+/** Names a change that can be undone until the next one. */
+export interface Undoable {
+  undoId: number;
+}
+
+/** What a rule changes among the transactions that are already here. */
+export interface RuleReach {
+  count: number;
+  /** The day of the earliest one, or null if there are none. */
+  earliest: string | null;
+}
+
 /** Transactions that might be counted wrongly until the user decides. */
 export interface Review {
   /** Pairs that might be one transfer. */
@@ -152,6 +169,8 @@ export interface Review {
   unmatched: TransactionInfo[];
   /** Everything that needs a decision, including any left out of the lists above. */
   total: number;
+  /** The months whose totals they could change, as YYYY-MM, earliest first. */
+  months: string[];
 }
 
 export type AssetKind = 'property' | 'vehicle' | 'other' | 'debt';

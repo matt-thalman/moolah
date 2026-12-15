@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-14T17:16:24.867Z",
+        "reason": "user confirmed: chose Geist after comparing it with Figtree, Public Sans and the system font"
+      }
+    ]
+  }
+}

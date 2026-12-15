@@ -34,7 +34,7 @@ export function RecoveryKey({ onShown }: { onShown?: () => void }) {
   }
   return (
     <>
-      <code className="key">{recoveryKey}</code>
+      <code className="key-text">{recoveryKey}</code>
       <button type="button" onClick={copy}>
         {copied ? 'Copied' : 'Copy'}
       </button>

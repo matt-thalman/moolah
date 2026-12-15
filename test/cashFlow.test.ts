@@ -115,7 +115,7 @@ test('linked transfers show their other half, and can be unlinked', async (t) =>
   assert.equal(saved.flow, 'transfer');
 
   const unlink = { outId: save.id, inId: saved.id, isTransfer: false };
-  assert.equal((await post('/api/transfers', unlink)).statusCode, 204);
+  assert.equal((await post('/api/transfers', unlink)).statusCode, 200);
   assert.equal((await find('Transaction saved')).transfer, null);
   assert.equal((await months()).at(1)?.incomeCents, 50000);
 
@@ -177,7 +177,7 @@ test('rules apply to past and future transactions until they are removed', async
   const { item, syncer, find, get, post } = await connected(t);
   item.add(fakeTransaction('1', { name: 'ACME 001' }));
   await syncer.syncAll();
-  assert.equal((await post('/api/rules', { text: 'acme', categoryId: 'pets' })).statusCode, 204);
+  assert.equal((await post('/api/rules', { text: 'acme', categoryId: 'pets' })).statusCode, 200);
   item.add(fakeTransaction('2', { name: 'Acme 002' }));
   await syncer.syncAll();
   for (const name of ['ACME 001', 'Acme 002']) assert.equal((await find(name)).categoryId, 'pets');
@@ -199,7 +199,7 @@ test('new categories can be added and used', async (t) => {
   item.add(fakeTransaction('1', { name: 'Yarn' }));
   await syncer.syncAll();
   const { id } = (await post('/api/categories', { name: ' Hobbies ', kind: 'spending' })).json();
-  assert.equal((await choose((await find('Yarn')).id, id)).statusCode, 204);
+  assert.equal((await choose((await find('Yarn')).id, id)).statusCode, 200);
   assert.deepEqual((await months())[0]?.spending, [{ categoryId: id, cents: 1000 }]);
   const names = (await get('/api/categories')).map(({ name }: { name: string }) => name);
   assert.equal(names.includes('Hobbies'), true);
@@ -233,6 +233,7 @@ test('only transfers that need a decision are up for review', async (t) => {
     ['Transaction invest', 'Transaction elsewhere'],
   );
   assert.equal(before.total, 3);
+  assert.deepEqual(before.months, ['2026-01']);
 
   const [pair] = before.pairs;
   assert.ok(pair);
@@ -240,6 +241,7 @@ test('only transfers that need a decision are up for review', async (t) => {
   await choose((await find('Transaction invest')).id, 'investing');
   await choose((await find('Transaction elsewhere')).id, 'pets');
   assert.equal((await review()).total, 0);
+  assert.deepEqual((await review()).months, []);
 });
 
 test('a later ordinary category undoes a confirmed transfer', async (t) => {
@@ -255,6 +257,148 @@ test('a later ordinary category undoes a confirmed transfer', async (t) => {
   await choose(out.id, 'pets');
   assert.equal((await find('Leaving')).flow, 'spending');
   assert.equal((await find('Arriving')).flow, 'income');
+});
+
+test('a transfer decision can be undone, along with the choices it replaced', async (t) => {
+  const { item, syncer, find, review, choose, post, months } = await connected(t);
+  item.add(
+    fakeTransaction('1', { amount: 33, name: 'Leaving' }),
+    fakeTransaction('2', { amount: -33, account_id: 'savings', name: 'Arriving' }),
+  );
+  await syncer.syncAll();
+  const pair = { outId: (await find('Leaving')).id, inId: (await find('Arriving')).id };
+  const before = await months();
+  const undo = async (undoId: number) => (await post('/api/undo', { undoId })).statusCode;
+
+  for (const isTransfer of [false, true]) {
+    const { undoId } = (await post('/api/transfers', { ...pair, isTransfer })).json();
+    assert.equal((await review()).pairs.length, 0);
+    assert.equal(await undo(undoId), 204);
+    assert.equal((await review()).pairs.length, 1);
+    assert.deepEqual(await months(), before);
+    // Only once.
+    assert.equal(await undo(undoId), 400);
+  }
+
+  // Linking removes the category, and undoing that brings it back.
+  await choose(pair.outId, 'pets');
+  const linked = (await post('/api/transfers', { ...pair, isTransfer: true })).json();
+  assert.equal((await find('Leaving')).categoryId, 'transfer');
+  await undo(linked.undoId);
+  const { categoryId, decidedBy } = await find('Leaving');
+  assert.deepEqual([categoryId, decidedBy], ['pets', 'edit']);
+
+  // An ordinary category breaks the link, and undoing that links them again.
+  await post('/api/transfers', { ...pair, isTransfer: true });
+  const changed = (await choose(pair.inId, 'pay')).json();
+  assert.equal((await find('Arriving')).transfer, null);
+  await undo(changed.undoId);
+  assert.equal((await find('Arriving')).transfer?.transactionId, pair.outId);
+});
+
+test('unlinking an automatic transfer can be undone', async (t) => {
+  const { item, syncer, find, months, post } = await connected(t);
+  item.add(...MOVEMENTS);
+  await syncer.syncAll();
+  const before = await months();
+  const saved = await find('Transaction saved');
+  const unlink = { outId: saved.transfer?.transactionId, inId: saved.id, isTransfer: false };
+  const { undoId } = (await post('/api/transfers', unlink)).json();
+  assert.notDeepEqual(await months(), before);
+  await post('/api/undo', { undoId });
+  assert.deepEqual(await months(), before);
+});
+
+test('only the latest change can be undone, even after a transaction has gone', async (t) => {
+  const { item, syncer, find, list, choose, post } = await connected(t);
+  item.add(fakeTransaction('1', { name: 'Alpha' }), fakeTransaction('2', { name: 'Beta' }));
+  await syncer.syncAll();
+  await choose((await find('Alpha')).id, 'pets');
+  const first = (await choose((await find('Alpha')).id, 'travel')).json();
+  const second = (await choose((await find('Beta')).id, 'travel')).json();
+  assert.equal((await post('/api/undo', first)).statusCode, 400);
+  assert.equal((await post('/api/undo', second)).statusCode, 204);
+  assert.equal((await find('Beta')).categoryId, null);
+  assert.equal((await find('Alpha')).categoryId, 'travel');
+
+  const last = (await choose((await find('Alpha')).id, null)).json();
+  item.remove('1');
+  await syncer.syncAll();
+  assert.equal((await post('/api/undo', last)).statusCode, 204);
+  assert.equal((await list()).length, 1);
+});
+
+test('a rule says what it would change, and can be undone', async (t) => {
+  const { item, syncer, find, choose, get, post } = await connected(t);
+  item.add(
+    fakeTransaction('1', { name: 'ACME 001', date: '2026-01-05' }),
+    fakeTransaction('2', { name: 'Acme 002', date: '2026-01-09', ...GROCERIES }),
+    fakeTransaction('3', { name: 'Acme 003', date: '2026-01-02' }),
+    fakeTransaction('4', { name: 'Acme Travel', date: '2026-01-01' }),
+    fakeTransaction('5', { name: 'Other', date: '2026-01-01' }),
+  );
+  await syncer.syncAll();
+  // Neither one chosen by hand nor one with a more specific rule would change.
+  await choose((await find('Acme 003')).id, 'pets');
+  await post('/api/rules', { text: 'acme travel', categoryId: 'travel' });
+  const reach = (text: string, categoryId: string) =>
+    get(`/api/rules/reach?${new URLSearchParams({ text, categoryId })}`);
+  assert.deepEqual(await reach('acme', 'pets'), { count: 2, earliest: '2026-01-05' });
+  assert.deepEqual(await reach('nothing like it', 'pets'), { count: 0, earliest: null });
+  assert.equal((await find('ACME 001')).categoryId, null);
+
+  const added = (await post('/api/rules', { text: 'acme', categoryId: 'pets' })).json();
+  assert.equal(added.changed, 2);
+  assert.deepEqual(await reach('ACME', 'pets'), { count: 0, earliest: null });
+
+  const replaced = (await post('/api/rules', { text: 'ACME', categoryId: 'home' })).json();
+  assert.equal(replaced.changed, 2);
+  await post('/api/undo', { undoId: replaced.undoId });
+  assert.equal((await find('Acme 002')).categoryId, 'pets');
+
+  const again = (await post('/api/rules', { text: 'other', categoryId: 'pets' })).json();
+  await post('/api/undo', { undoId: again.undoId });
+  assert.equal((await find('Other')).categoryId, null);
+  assert.equal((await get('/api/rules')).length, 2);
+});
+
+test('transactions can be sorted by size', async (t) => {
+  const { item, syncer, list } = await connected(t);
+  item.add(
+    fakeTransaction('1', { amount: 5, date: '2026-01-03' }),
+    fakeTransaction('2', { amount: -70, date: '2026-01-01' }),
+    fakeTransaction('3', { amount: 20, date: '2026-01-02' }),
+  );
+  await syncer.syncAll();
+  const amounts = async (query: string) => (await list(query)).map((found) => found.amountCents);
+  assert.deepEqual(await amounts(''), [-500, -2000, 7000]);
+  assert.deepEqual(await amounts('sort=amount'), [7000, -2000, -500]);
+  assert.deepEqual(await amounts('sort=amount&order=asc'), [-500, -2000, 7000]);
+});
+
+test('transactions can be sorted by every column in both directions', async (t) => {
+  const { item, syncer, list, get } = await connected(t);
+  item.add(
+    fakeTransaction('1', { date: '2026-01-01', name: 'ZZZ', merchant_name: 'apple', ...RENT }),
+    fakeTransaction('2', { date: '2026-01-02', name: 'Cherry', account_id: 'card', ...FLIGHT }),
+    fakeTransaction('3', { date: '2026-01-03', name: 'Banana', account_id: 'savings' }),
+    fakeTransaction('4', { date: '2026-01-03', name: 'Date', account_id: 'card', ...FLIGHT }),
+  );
+  await syncer.syncAll();
+  const names = async (query: string) =>
+    (await list(query)).map(({ merchant, description }) => merchant ?? description).join(' ');
+
+  assert.equal(await names('sort=date&order=desc'), 'Date Banana Cherry apple');
+  assert.equal(await names('sort=date&order=asc'), 'apple Cherry Banana Date');
+  assert.equal(await names('sort=description&order=asc'), 'apple Banana Cherry Date');
+  assert.equal(await names('sort=description&order=desc'), 'Date Cherry Banana apple');
+  // Equal values are newest first, and the one without a category is always last.
+  assert.equal(await names('sort=category&order=asc'), 'apple Date Cherry Banana');
+  assert.equal(await names('sort=category&order=desc'), 'Date Cherry apple Banana');
+  assert.equal(await names('sort=account&order=asc'), 'Date Cherry apple Banana');
+  assert.equal(await names('sort=account&order=desc'), 'Banana apple Date Cherry');
+
+  assert.equal((await get('/api/transactions?sort=id')).error, 'That request was not valid.');
 });
 
 test('other currencies are left out and mentioned', async (t) => {

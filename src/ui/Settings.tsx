@@ -57,7 +57,7 @@ export function Settings({ status, categories, onChange, onCategoriesChange }: P
         <Rules categories={categories} onCategoriesChange={onCategoriesChange} />
         {status.plaid === 'ready' && plaidKeys}
 
-        <section className="card">
+        <section className="section">
           <h2>Your data</h2>
           <dl>
             <dt>Folder</dt>
@@ -67,7 +67,7 @@ export function Settings({ status, categories, onChange, onCategoriesChange }: P
           </dl>
         </section>
 
-        <section className="card">
+        <section className="section">
           <h2>Backups</h2>
           <dl>
             <dt>Latest</dt>
@@ -88,7 +88,7 @@ export function Settings({ status, categories, onChange, onCategoriesChange }: P
           </p>
         </section>
 
-        <section className="card">
+        <section className="section">
           <h2>Recovery key</h2>
           <p>Opens your backups on another computer. Keep a copy in your password manager.</p>
           <RecoveryKey />

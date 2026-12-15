@@ -97,8 +97,8 @@ The app also makes a backup each day you use it. Backups are stored on the same 
 
 `npm install` also sets up a Git hook that blocks commits containing secrets or financial data files.
 
-The [design](docs/design.md) explains how it works and why.
+The [architecture doc](docs/architecture.md) explains how it works and why.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The Geist font has its own [SIL Open Font License](src/ui/fonts/geist-license.txt).

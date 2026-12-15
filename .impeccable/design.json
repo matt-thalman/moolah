@@ -1,0 +1,846 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T21:03:16.003Z",
+  "title": "Design System: Finance Tracker",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Page (dark theme)",
+        "canonical": "#080d20",
+        "tonalRamp": [
+          "oklch(15% 0.018 270)",
+          "oklch(27% 0.028 270)",
+          "oklch(38% 0.037 270)",
+          "oklch(50% 0.041 270)",
+          "oklch(61% 0.041 270)",
+          "oklch(73% 0.032 270)",
+          "oklch(84% 0.020 270)",
+          "oklch(95% 0.008 270)"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Pale Blue-Gray",
+        "canonical": "#eef1fb",
+        "tonalRamp": [
+          "oklch(15% 0.006 273)",
+          "oklch(27% 0.010 273)",
+          "oklch(38% 0.012 273)",
+          "oklch(50% 0.014 273)",
+          "oklch(61% 0.014 273)",
+          "oklch(73% 0.011 273)",
+          "oklch(84% 0.007 273)",
+          "oklch(95% 0.003 273)"
+        ]
+      },
+      "tint-dark": {
+        "role": "neutral",
+        "displayName": "Pale Blue-Gray (dark theme)",
+        "canonical": "#141d40",
+        "tonalRamp": [
+          "oklch(15% 0.030 270)",
+          "oklch(27% 0.047 270)",
+          "oklch(38% 0.061 270)",
+          "oklch(50% 0.067 270)",
+          "oklch(61% 0.067 270)",
+          "oklch(73% 0.054 270)",
+          "oklch(84% 0.034 270)",
+          "oklch(95% 0.013 270)"
+        ]
+      },
+      "tint-strong": {
+        "role": "neutral",
+        "displayName": "Stronger Blue-Gray",
+        "canonical": "#dde3f7",
+        "tonalRamp": [
+          "oklch(15% 0.013 273)",
+          "oklch(27% 0.020 273)",
+          "oklch(38% 0.025 273)",
+          "oklch(50% 0.028 273)",
+          "oklch(61% 0.028 273)",
+          "oklch(73% 0.022 273)",
+          "oklch(84% 0.014 273)",
+          "oklch(95% 0.006 273)"
+        ]
+      },
+      "tint-strong-dark": {
+        "role": "neutral",
+        "displayName": "Stronger Blue-Gray (dark theme)",
+        "canonical": "#202b59",
+        "tonalRamp": [
+          "oklch(15% 0.038 271)",
+          "oklch(27% 0.058 271)",
+          "oklch(38% 0.075 271)",
+          "oklch(50% 0.084 271)",
+          "oklch(61% 0.084 271)",
+          "oklch(73% 0.067 271)",
+          "oklch(84% 0.042 271)",
+          "oklch(95% 0.017 271)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Thin Line",
+        "canonical": "#dfe3f1",
+        "tonalRamp": [
+          "oklch(15% 0.009 273)",
+          "oklch(27% 0.014 273)",
+          "oklch(38% 0.018 273)",
+          "oklch(50% 0.019 273)",
+          "oklch(61% 0.019 273)",
+          "oklch(73% 0.016 273)",
+          "oklch(84% 0.010 273)",
+          "oklch(95% 0.004 273)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Thin Line (dark theme)",
+        "canonical": "#1c274f",
+        "tonalRamp": [
+          "oklch(15% 0.034 270)",
+          "oklch(27% 0.052 270)",
+          "oklch(38% 0.067 270)",
+          "oklch(50% 0.075 270)",
+          "oklch(61% 0.075 270)",
+          "oklch(73% 0.060 270)",
+          "oklch(84% 0.037 270)",
+          "oklch(95% 0.015 270)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#0c1533",
+        "tonalRamp": [
+          "oklch(15% 0.027 268)",
+          "oklch(27% 0.042 268)",
+          "oklch(38% 0.054 268)",
+          "oklch(50% 0.061 268)",
+          "oklch(61% 0.061 268)",
+          "oklch(73% 0.048 268)",
+          "oklch(84% 0.030 268)",
+          "oklch(95% 0.012 268)"
+        ]
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Text (dark theme)",
+        "canonical": "#f2f5ff",
+        "tonalRamp": [
+          "oklch(15% 0.006 273)",
+          "oklch(27% 0.010 273)",
+          "oklch(38% 0.012 273)",
+          "oklch(50% 0.014 273)",
+          "oklch(61% 0.014 273)",
+          "oklch(73% 0.011 273)",
+          "oklch(84% 0.007 273)",
+          "oklch(95% 0.003 273)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gray-Blue",
+        "canonical": "#56608a",
+        "tonalRamp": [
+          "oklch(15% 0.031 273)",
+          "oklch(27% 0.048 273)",
+          "oklch(38% 0.062 273)",
+          "oklch(50% 0.068 273)",
+          "oklch(61% 0.068 273)",
+          "oklch(73% 0.055 273)",
+          "oklch(84% 0.034 273)",
+          "oklch(95% 0.014 273)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Gray-Blue (dark theme)",
+        "canonical": "#9ba7d0",
+        "tonalRamp": [
+          "oklch(15% 0.027 272)",
+          "oklch(27% 0.043 272)",
+          "oklch(38% 0.055 272)",
+          "oklch(50% 0.061 272)",
+          "oklch(61% 0.061 272)",
+          "oklch(73% 0.049 272)",
+          "oklch(84% 0.031 272)",
+          "oklch(95% 0.012 272)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "canonical": "#2a43b5",
+        "tonalRamp": [
+          "oklch(15% 0.082 268)",
+          "oklch(27% 0.127 268)",
+          "oklch(38% 0.164 268)",
+          "oklch(50% 0.182 268)",
+          "oklch(61% 0.182 268)",
+          "oklch(73% 0.146 268)",
+          "oklch(84% 0.091 268)",
+          "oklch(95% 0.036 268)"
+        ]
+      },
+      "action-dark": {
+        "role": "primary",
+        "displayName": "Link Blue (dark theme)",
+        "canonical": "#9db4ff",
+        "tonalRamp": [
+          "oklch(15% 0.050 271)",
+          "oklch(27% 0.077 271)",
+          "oklch(38% 0.099 271)",
+          "oklch(50% 0.111 271)",
+          "oklch(61% 0.111 271)",
+          "oklch(73% 0.088 271)",
+          "oklch(84% 0.055 271)",
+          "oklch(95% 0.022 271)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Main Button",
+        "canonical": "#12205a",
+        "tonalRamp": [
+          "oklch(15% 0.048 268)",
+          "oklch(27% 0.074 268)",
+          "oklch(38% 0.095 268)",
+          "oklch(50% 0.106 268)",
+          "oklch(61% 0.106 268)",
+          "oklch(73% 0.085 268)",
+          "oklch(84% 0.053 268)",
+          "oklch(95% 0.021 268)"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Main Button (dark theme)",
+        "canonical": "#9db4ff",
+        "tonalRamp": [
+          "oklch(15% 0.050 271)",
+          "oklch(27% 0.077 271)",
+          "oklch(38% 0.099 271)",
+          "oklch(50% 0.111 271)",
+          "oklch(61% 0.111 271)",
+          "oklch(73% 0.088 271)",
+          "oklch(84% 0.055 271)",
+          "oklch(95% 0.022 271)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Main Button, Hover",
+        "canonical": "#2a43b5",
+        "tonalRamp": [
+          "oklch(15% 0.082 268)",
+          "oklch(27% 0.127 268)",
+          "oklch(38% 0.164 268)",
+          "oklch(50% 0.182 268)",
+          "oklch(61% 0.182 268)",
+          "oklch(73% 0.146 268)",
+          "oklch(84% 0.091 268)",
+          "oklch(95% 0.036 268)"
+        ]
+      },
+      "primary-hover-dark": {
+        "role": "primary",
+        "displayName": "Main Button, Hover (dark theme)",
+        "canonical": "#c4d1ff",
+        "tonalRamp": [
+          "oklch(15% 0.029 273)",
+          "oklch(27% 0.046 273)",
+          "oklch(38% 0.059 273)",
+          "oklch(50% 0.066 273)",
+          "oklch(61% 0.066 273)",
+          "oklch(73% 0.052 273)",
+          "oklch(84% 0.033 273)",
+          "oklch(95% 0.013 273)"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "Words on a Main Button",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "on-primary-dark": {
+        "role": "neutral",
+        "displayName": "Words on a Main Button (dark theme)",
+        "canonical": "#080d20",
+        "tonalRamp": [
+          "oklch(15% 0.018 270)",
+          "oklch(27% 0.028 270)",
+          "oklch(38% 0.037 270)",
+          "oklch(50% 0.041 270)",
+          "oklch(61% 0.041 270)",
+          "oklch(73% 0.032 270)",
+          "oklch(84% 0.020 270)",
+          "oklch(95% 0.008 270)"
+        ]
+      },
+      "problem": {
+        "role": "tertiary",
+        "displayName": "Red",
+        "canonical": "#b0281a",
+        "tonalRamp": [
+          "oklch(15% 0.079 30)",
+          "oklch(27% 0.122 30)",
+          "oklch(38% 0.157 30)",
+          "oklch(50% 0.174 30)",
+          "oklch(61% 0.174 30)",
+          "oklch(73% 0.140 30)",
+          "oklch(84% 0.087 30)",
+          "oklch(95% 0.035 30)"
+        ]
+      },
+      "problem-dark": {
+        "role": "tertiary",
+        "displayName": "Red (dark theme)",
+        "canonical": "#ffab9e",
+        "tonalRamp": [
+          "oklch(15% 0.046 29)",
+          "oklch(27% 0.071 29)",
+          "oklch(38% 0.091 29)",
+          "oklch(50% 0.101 29)",
+          "oklch(61% 0.101 29)",
+          "oklch(73% 0.081 29)",
+          "oklch(84% 0.051 29)",
+          "oklch(95% 0.020 29)"
+        ]
+      },
+      "problem-tint": {
+        "role": "tertiary",
+        "displayName": "Pale Red",
+        "canonical": "#fdebe6",
+        "tonalRamp": [
+          "oklch(15% 0.009 36)",
+          "oklch(27% 0.015 36)",
+          "oklch(38% 0.019 36)",
+          "oklch(50% 0.021 36)",
+          "oklch(61% 0.021 36)",
+          "oklch(73% 0.017 36)",
+          "oklch(84% 0.010 36)",
+          "oklch(95% 0.004 36)"
+        ]
+      },
+      "problem-tint-dark": {
+        "role": "tertiary",
+        "displayName": "Pale Red (dark theme)",
+        "canonical": "#3b1813",
+        "tonalRamp": [
+          "oklch(15% 0.025 30)",
+          "oklch(27% 0.040 30)",
+          "oklch(38% 0.051 30)",
+          "oklch(50% 0.057 30)",
+          "oklch(61% 0.057 30)",
+          "oklch(73% 0.045 30)",
+          "oklch(84% 0.028 30)",
+          "oklch(95% 0.011 30)"
+        ]
+      },
+      "income": {
+        "role": "tertiary",
+        "displayName": "Income",
+        "canonical": "#12205a",
+        "tonalRamp": [
+          "oklch(15% 0.048 268)",
+          "oklch(27% 0.074 268)",
+          "oklch(38% 0.095 268)",
+          "oklch(50% 0.106 268)",
+          "oklch(61% 0.106 268)",
+          "oklch(73% 0.085 268)",
+          "oklch(84% 0.053 268)",
+          "oklch(95% 0.021 268)"
+        ]
+      },
+      "income-dark": {
+        "role": "tertiary",
+        "displayName": "Income (dark theme)",
+        "canonical": "#8fb0ff",
+        "tonalRamp": [
+          "oklch(15% 0.054 266)",
+          "oklch(27% 0.084 266)",
+          "oklch(38% 0.108 266)",
+          "oklch(50% 0.120 266)",
+          "oklch(61% 0.120 266)",
+          "oklch(73% 0.096 266)",
+          "oklch(84% 0.060 266)",
+          "oklch(95% 0.024 266)"
+        ]
+      },
+      "spending": {
+        "role": "tertiary",
+        "displayName": "Spending",
+        "canonical": "#4b62c9",
+        "tonalRamp": [
+          "oklch(15% 0.073 271)",
+          "oklch(27% 0.113 271)",
+          "oklch(38% 0.145 271)",
+          "oklch(50% 0.161 271)",
+          "oklch(61% 0.161 271)",
+          "oklch(73% 0.129 271)",
+          "oklch(84% 0.081 271)",
+          "oklch(95% 0.032 271)"
+        ]
+      },
+      "spending-dark": {
+        "role": "tertiary",
+        "displayName": "Spending (dark theme)",
+        "canonical": "#7186e6",
+        "tonalRamp": [
+          "oklch(15% 0.065 272)",
+          "oklch(27% 0.102 272)",
+          "oklch(38% 0.131 272)",
+          "oklch(50% 0.145 272)",
+          "oklch(61% 0.145 272)",
+          "oklch(73% 0.116 272)",
+          "oklch(84% 0.073 272)",
+          "oklch(95% 0.029 272)"
+        ]
+      },
+      "board": {
+        "role": "primary",
+        "displayName": "Deep Blue",
+        "canonical": "#12205a",
+        "tonalRamp": [
+          "oklch(15% 0.048 268)",
+          "oklch(27% 0.074 268)",
+          "oklch(38% 0.095 268)",
+          "oklch(50% 0.106 268)",
+          "oklch(61% 0.106 268)",
+          "oklch(73% 0.085 268)",
+          "oklch(84% 0.053 268)",
+          "oklch(95% 0.021 268)"
+        ]
+      },
+      "board-text": {
+        "role": "neutral",
+        "displayName": "Board Text",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "board-tint": {
+        "role": "neutral",
+        "displayName": "Board Pale Fill",
+        "canonical": "#22317a",
+        "tonalRamp": [
+          "oklch(15% 0.056 270)",
+          "oklch(27% 0.088 270)",
+          "oklch(38% 0.113 270)",
+          "oklch(50% 0.125 270)",
+          "oklch(61% 0.125 270)",
+          "oklch(73% 0.100 270)",
+          "oklch(84% 0.063 270)",
+          "oklch(95% 0.025 270)"
+        ]
+      },
+      "board-tint-strong": {
+        "role": "neutral",
+        "displayName": "Board Stronger Fill",
+        "canonical": "#2d3e90",
+        "tonalRamp": [
+          "oklch(15% 0.061 270)",
+          "oklch(27% 0.096 270)",
+          "oklch(38% 0.123 270)",
+          "oklch(50% 0.137 270)",
+          "oklch(61% 0.137 270)",
+          "oklch(73% 0.109 270)",
+          "oklch(84% 0.068 270)",
+          "oklch(95% 0.027 270)"
+        ]
+      },
+      "board-line": {
+        "role": "neutral",
+        "displayName": "Board Thin Line",
+        "canonical": "#33448f",
+        "tonalRamp": [
+          "oklch(15% 0.056 270)",
+          "oklch(27% 0.088 270)",
+          "oklch(38% 0.113 270)",
+          "oklch(50% 0.125 270)",
+          "oklch(61% 0.125 270)",
+          "oklch(73% 0.100 270)",
+          "oklch(84% 0.063 270)",
+          "oklch(95% 0.025 270)"
+        ]
+      },
+      "board-muted": {
+        "role": "neutral",
+        "displayName": "Board Gray-Blue",
+        "canonical": "#b9c4ef",
+        "tonalRamp": [
+          "oklch(15% 0.028 274)",
+          "oklch(27% 0.043 274)",
+          "oklch(38% 0.056 274)",
+          "oklch(50% 0.062 274)",
+          "oklch(61% 0.062 274)",
+          "oklch(73% 0.049 274)",
+          "oklch(84% 0.031 274)",
+          "oklch(95% 0.012 274)"
+        ]
+      },
+      "board-income": {
+        "role": "tertiary",
+        "displayName": "Board Income",
+        "canonical": "#8fb0ff",
+        "tonalRamp": [
+          "oklch(15% 0.054 266)",
+          "oklch(27% 0.084 266)",
+          "oklch(38% 0.108 266)",
+          "oklch(50% 0.120 266)",
+          "oklch(61% 0.120 266)",
+          "oklch(73% 0.096 266)",
+          "oklch(84% 0.060 266)",
+          "oklch(95% 0.024 266)"
+        ]
+      },
+      "board-spending": {
+        "role": "tertiary",
+        "displayName": "Board Spending",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "mark": {
+        "role": "secondary",
+        "displayName": "Yellow",
+        "canonical": "#ffcf3f",
+        "tonalRamp": [
+          "oklch(15% 0.072 89)",
+          "oklch(27% 0.112 89)",
+          "oklch(38% 0.144 89)",
+          "oklch(50% 0.160 89)",
+          "oklch(61% 0.160 89)",
+          "oklch(73% 0.128 89)",
+          "oklch(84% 0.080 89)",
+          "oklch(95% 0.032 89)"
+        ]
+      },
+      "on-mark": {
+        "role": "neutral",
+        "displayName": "Words on Yellow",
+        "canonical": "#0c1533",
+        "tonalRamp": [
+          "oklch(15% 0.027 268)",
+          "oklch(27% 0.042 268)",
+          "oklch(38% 0.054 268)",
+          "oklch(50% 0.061 268)",
+          "oklch(61% 0.061 268)",
+          "oklch(73% 0.048 268)",
+          "oklch(84% 0.030 268)",
+          "oklch(95% 0.012 268)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The screen's title, and the one amount it is about."
+      },
+      "headline-narrow": {
+        "displayName": "Headline, narrow windows",
+        "purpose": "The same, in windows of 48rem or less."
+      },
+      "total": {
+        "displayName": "Total",
+        "purpose": "The smaller amounts beside the main one, and those on the Investments board."
+      },
+      "board-name": {
+        "displayName": "Board name",
+        "purpose": "The types on the Investments board."
+      },
+      "month": {
+        "displayName": "Month",
+        "purpose": "The name at the top of a month."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The name of a list or section, and the app's name."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "A group inside a list."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Buttons and the current menu item."
+      },
+      "board-share": {
+        "displayName": "Board share",
+        "purpose": "The share beside a type on the Investments board."
+      },
+      "month-net": {
+        "displayName": "Month net",
+        "purpose": "A month's net, under its name."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Names of fields, the chart key, headings of small tables, footnotes and details."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Badges, tooltips and the labels on the net worth chart."
+      },
+      "key": {
+        "displayName": "Key",
+        "purpose": "The recovery key."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tooltip",
+        "value": "0 4px 16px rgb(0 0 0 / 30%)",
+        "purpose": "The exact figures above a chart."
+      },
+      {
+        "name": "result-bar",
+        "value": "0 6px 24px rgb(0 0 0 / 35%)",
+        "purpose": "The bar that says what a change did."
+      }
+    ],
+    "motion": [
+      {
+        "name": "marker-slide",
+        "value": "translate 200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The yellow marker slides to the chosen month. Off when the system asks for less motion."
+      },
+      {
+        "name": "button-fill",
+        "value": "background-color 150ms ease-out",
+        "purpose": "A button's fill under the pointer. Off when the system asks for less motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tighter-sides",
+        "value": "80rem"
+      },
+      {
+        "name": "menu-own-row",
+        "value": "66rem"
+      },
+      {
+        "name": "one-column",
+        "value": "60rem"
+      },
+      {
+        "name": "compact",
+        "value": "48rem"
+      },
+      {
+        "name": "tiny",
+        "value": "24rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one step that moves things forward. One per form.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Add category</button>",
+      "css": ".ds-btn-primary { font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-weight: 600; min-height: 2.5rem; padding: 0.5rem 1rem; border: 0; border-radius: 0; background: light-dark(#12205a, #9db4ff); color: light-dark(#ffffff, #080d20); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-primary:hover { background: light-dark(#2a43b5, #c4d1ff); } .ds-btn-primary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } }"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Every other action, including equal choices.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Back up now</button>",
+      "css": ".ds-btn { font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-weight: 600; min-height: 2.5rem; padding: 0.5rem 1rem; border: 0; border-radius: 0; background: var(--tint-strong); color: var(--text); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn:hover { background: color-mix(in srgb, var(--tint-strong) 84%, var(--action)); } .ds-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn { transition: none; } }"
+    },
+    {
+      "name": "Text Link Button",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "A small action inside a row or sentence.",
+      "html": "<button class=\"ds-btn-link\" type=\"button\">Remove</button>",
+      "css": ".ds-btn-link { font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 0; border: 0; background: none; color: var(--action); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; } .ds-btn-link:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A pale fill with a line below, and its label always visible.",
+      "html": "<label class=\"ds-field\">Search<input type=\"text\" placeholder=\"Name, category, amount\"></label>",
+      "css": ".ds-field { display: grid; gap: 0.25rem; font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 0.875rem; color: var(--text); } .ds-field input { box-sizing: border-box; width: 100%; height: 2.5rem; padding: 0.375rem 0.75rem; border: 0; border-bottom: 2px solid var(--muted); border-radius: 0; background-color: var(--tint); color: inherit; font: inherit; font-size: 1rem; caret-color: var(--action); } .ds-field input::placeholder { color: var(--muted); opacity: 1; } .ds-field input:hover { background-color: var(--tint-strong); } .ds-field input:user-invalid { border-color: var(--problem); } .ds-field input:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "The menu on the board. Yellow marks the current screen.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Cash flow</a><a href=\"#\">Net worth</a><a href=\"#\">Transactions</a></nav>",
+      "css": ".ds-nav { --text: #ffffff; --muted: var(--board-muted); --line: var(--board-line); --tint: var(--board-tint); --tint-strong: #2d3e90; --action: #ffffff; --income: var(--board-income); --spending: #ffffff; color-scheme: dark; background: var(--board); color: var(--text); display: flex; gap: 0 1.875rem; padding: 1.25rem 1.5rem; font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-nav a { padding: 0.5rem 0; border-bottom: 3px solid transparent; color: var(--muted); text-decoration: none; white-space: nowrap; } .ds-nav a:hover { border-color: var(--board-line); color: var(--text); } .ds-nav a[aria-current] { border-color: var(--mark); color: var(--text); font-weight: 600; } .ds-nav a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Says that something isn't final, or explains a row.",
+      "html": "<span class=\"ds-badge\">Pending</span>",
+      "css": ".ds-badge { font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; font-size: 0.8125rem; padding: 0.125rem 0.5rem; background: var(--tint-strong); color: var(--text); white-space: nowrap; }"
+    },
+    {
+      "name": "The Months",
+      "kind": "custom",
+      "refersTo": "month-column",
+      "description": "A column per month, with income on the left and spending on the right. Yellow marks the chosen one, and slides to it in the app.",
+      "html": "<div class=\"ds-months\"><button type=\"button\" aria-pressed=\"false\"><b>Sep</b><small>+$1.5K</small><span><i class=\"ds-in\" style=\"height:100%\"></i><i class=\"ds-out\" style=\"height:74%\"></i></span></button><button type=\"button\" aria-pressed=\"false\"><b>Oct</b><small>+$2.6K</small><span><i class=\"ds-in\" style=\"height:100%\"></i><i class=\"ds-out\" style=\"height:54%\"></i></span></button><button type=\"button\" aria-pressed=\"true\"><b>Nov</b><small>+$2.4K</small><span><i class=\"ds-in\" style=\"height:100%\"></i><i class=\"ds-out\" style=\"height:56%\"></i></span></button><button type=\"button\" aria-pressed=\"false\"><b>Dec</b><small>-$2.5K</small><span><i class=\"ds-in\" style=\"height:2%\"></i><i class=\"ds-out\" style=\"height:47%\"></i></span></button></div>",
+      "css": ".ds-months { --text: #ffffff; --muted: var(--board-muted); --line: var(--board-line); --tint: var(--board-tint); --tint-strong: #2d3e90; --action: #ffffff; --income: var(--board-income); --spending: #ffffff; color-scheme: dark; background: var(--board); color: var(--text); display: grid; grid-template-columns: repeat(4, 6.5rem); width: fit-content; height: 16rem; } .ds-months button { display: flex; flex-direction: column; padding: 0.75rem 0.75rem 1.25rem; border: 0; background: none; color: var(--text); font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; } .ds-months button:hover { background: var(--board-tint); } .ds-months button[aria-pressed=\"true\"] { --muted: var(--on-mark); --income: #12205a; --spending: #4b62c9; background: var(--mark); color: var(--on-mark); } .ds-months b { font-size: 1.1875rem; font-weight: 600; line-height: 1.4; } .ds-months small { color: var(--muted); font-size: 0.9375rem; line-height: 1.4; } .ds-months [aria-pressed=\"true\"] small { font-weight: 600; } .ds-months span { display: flex; flex: 1; align-items: end; gap: max(2px, 4%); min-height: 0; margin-top: 0.75rem; } .ds-months i { flex: 1; } .ds-in { background: var(--income); } .ds-out { background: var(--spending); } .ds-months button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "Total",
+      "kind": "custom",
+      "description": "An amount beside a screen's title. The arrow says that it opens the transactions behind it.",
+      "html": "<a class=\"ds-total\" href=\"#\"><span>Spending</span><strong>$3,101.20</strong></a>",
+      "css": ".ds-total { display: inline-grid; font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--text); text-decoration: none; } .ds-total span { color: var(--muted); } .ds-total span::after { display: inline-block; box-sizing: border-box; width: 0.5rem; height: 0.5rem; border: solid currentcolor; border-width: 2px 2px 0 0; rotate: 45deg; content: \"\"; margin: 0 0 0.0625rem 0.375rem; border-color: var(--action); } .ds-total strong { font-size: 1.625rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; } .ds-total:hover strong { color: var(--action); } .ds-total:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "List",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "One firm line under its name, thin lines between rows, and the amount first.",
+      "html": "<section class=\"ds-list\"><h2>Spending</h2><ul><li><a href=\"#\"><b>$1,685.00</b><span>Rent and mortgage</span><i style=\"width:100%\"></i></a></li><li><a href=\"#\"><b>$468.59</b><span>Groceries</span><i style=\"width:28%\"></i></a></li><li><a href=\"#\"><b>$227.29</b><span>Utilities</span><i style=\"width:13%\"></i></a></li></ul></section>",
+      "css": ".ds-list { font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--text); } .ds-list h2 { margin: 0; padding-bottom: 0.5rem; border-bottom: 2px solid var(--text); font-size: 1.125rem; font-weight: 600; line-height: 1.4; } .ds-list ul { margin: 0; padding: 0; list-style: none; } .ds-list a { display: grid; position: relative; grid-template-columns: 7rem minmax(0, 4fr) minmax(0, 3fr); align-items: center; column-gap: 1.5rem; box-sizing: border-box; min-height: 2.375rem; padding: 0.375rem 1.75rem 0.375rem 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; } .ds-list b { font-weight: 600; } .ds-list i { height: 0.75rem; background: var(--spending); } .ds-list a::after { display: inline-block; box-sizing: border-box; width: 0.5rem; height: 0.5rem; border: solid currentcolor; border-width: 2px 2px 0 0; rotate: 45deg; content: \"\"; position: absolute; right: 0.25rem; border-color: var(--action); } .ds-list a:hover { background: var(--tint); } .ds-list a:hover span { color: var(--action); text-decoration: underline; text-underline-offset: 0.25em; } .ds-list a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }"
+    },
+    {
+      "name": "Result Bar",
+      "kind": "custom",
+      "refersTo": "result-bar",
+      "description": "Floats near the bottom of the window and says what a change did.",
+      "html": "<div class=\"ds-result\"><p>Saved as Shopping. <a href=\"#\">Undo</a></p><button type=\"button\">Close</button></div>",
+      "css": ".ds-result { --text: #ffffff; --muted: var(--board-muted); --line: var(--board-line); --tint: var(--board-tint); --tint-strong: #2d3e90; --action: #ffffff; --income: var(--board-income); --spending: #ffffff; color-scheme: dark; background: var(--board); color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.875rem 1.25rem; box-shadow: 0 6px 24px rgb(0 0 0 / 35%); font: 400 1rem / 1.5 Geist, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-result p { margin: 0; } .ds-result a { color: var(--action); text-underline-offset: 0.2em; } .ds-result button { min-height: 2.5rem; padding: 0.5rem 1rem; border: 0; background: var(--tint-strong); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 150ms ease-out; } .ds-result button:hover { background: color-mix(in srgb, var(--tint-strong) 84%, var(--action)); } .ds-result :is(a, button):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-result button { transition: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Railway Timetable",
+    "overview": "The year is a timetable. Each month is a column on a deep blue board across the top, and you read down the one you want. Below the board, the page opens up that month: its name, what came in and went out, and lists that put the amount first, the way a timetable puts the time first.\n\nThe look is flat and square. Below the board there are no cards, outlines or shadows. A firm line under each list's name and thin lines between its rows do all the dividing, and the room between lists does the rest. Yellow points at one thing: the one you're looking at.\n\nLight and dark follow the system setting. The board looks the same in both, so only the page below it changes, from white to a blue that is almost black. One movement is designed: the yellow marker slides to the month you choose.\n\nAll styles are in `src/ui/styles.css`. Each color name below matches a custom property there, except `board-text`, `board-tint-strong`, `board-spending` and the names with `primary`, whose values are written in the rules that use them. The names for type and spacing only exist in this file.",
+    "keyCharacteristics": [
+      "A deep blue board with the menu and what the screen is about",
+      "One yellow marker that always means \"this one\"",
+      "A plain page below, with square corners, no boxes and plenty of room",
+      "Amounts first in lists, last in tables",
+      "One typeface, with digits that line up",
+      "The same board in light and dark"
+    ],
+    "rules": [
+      {
+        "name": "The This One Rule",
+        "body": "Yellow only ever means \"this one\". It never warns, decorates, or marks a button. If two things on a screen are yellow, they must answer different questions, like which screen and which month.",
+        "section": "colors"
+      },
+      {
+        "name": "The Left and Right Rule",
+        "body": "Income is always the left bar and spending the right one, because color can't be the only signal. The key names them in the same order. On the yellow column both change color to stay readable, but never swap places.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Board Rule",
+        "body": "The board sets its own values for the shared color properties, so anything placed on it uses the same styles as the page. Use those properties for new things on it, not special colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Rule",
+        "body": "All words have at least 4.5:1 contrast with what is behind them, in both themes. Bars and the lines under fields have at least 3:1. Disabled controls are the exception.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lined Up Digits Rule",
+        "body": "Digits have equal widths everywhere, and amounts never wrap. Geist has to be asked for this with `font-variant-numeric: tabular-nums`, which is set on `body`. Don't move it next to `font` on the root, because the CSS build puts `font` last and resets it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Words Rule",
+        "body": "Headings, labels and buttons use sentence case and plain, familiar words. Nothing is set in capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shared Columns Rule",
+        "body": "The title and totals use the same 12 columns as the lists below them, so the smaller totals start exactly where the second list does. A new screen with totals uses this grid too.",
+        "section": "layout"
+      },
+      {
+        "name": "The Floating Only Rule",
+        "body": "A shadow means that something floats and will go away. Buttons, fields, rows and the board never have one, not even under the pointer.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Firm Line Rule",
+        "body": "Each list has one firm line, under its name, and thin lines between its rows. Don't add a box, a filled heading or stripes.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do use the color properties in `src/ui/styles.css`, and give any new color a light and a dark value.",
+      "Do put what the screen is about on the board, and what explains it below.",
+      "Do put the amount first in a list and last in a table.",
+      "Do start the smaller totals where the second list starts.",
+      "Do keep income on the left and spending on the right, with a key that names them.",
+      "Do use the one arrow, and turn it to show a direction.",
+      "Do keep one main button per form, and make the others ordinary.",
+      "Do mark doubt where it affects a number: a dotted line, a badge, or a remark beside the total.",
+      "Do give the exact figures in every chart by keyboard as well as pointer, and as text.",
+      "Do write in plain, familiar words."
+    ],
+    "donts": [
+      "Don't use yellow for anything but \"this one\".",
+      "Don't put cards, outlines or rounded corners on the page.",
+      "Don't put a shadow on anything that doesn't float.",
+      "Don't show spending or negative amounts in red. Red means that something needs fixing.",
+      "Don't let color be the only thing that tells two bars apart.",
+      "Don't replace Geist, or add a second typeface for words.",
+      "Don't add movement besides the marker and the quiet change of a button's fill.",
+      "Don't load fonts, images or scripts from another site. The app's security policy blocks them.",
+      "Don't add a comparison of a month with earlier ones. The owner cancelled that feature."
+    ]
+  }
+}

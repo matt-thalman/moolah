@@ -35,7 +35,7 @@ export function PlaidKeys({ status, onChange }: Props) {
   }
 
   return (
-    <section className="card">
+    <section className="section">
       <h2>Plaid keys</h2>
       <p>
         {status.plaid === 'ready'

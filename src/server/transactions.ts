@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import type { TransactionInfo, TransactionPage } from '../core/api.ts';
+import type { SortOrder, TransactionInfo, TransactionPage, TransactionSort } from '../core/api.ts';
 import type { DecidedBy, Flow } from '../core/classify.ts';
 
 const PAGE_SIZE = 100;
@@ -55,10 +55,32 @@ export interface TransactionFilter {
   /** Inclusive, as YYYY-MM-DD. */
   from?: string;
   to?: string;
+  sort?: TransactionSort;
+  order?: SortOrder;
   offset?: number;
 }
 
-/** Newest first. */
+/** What each column shows, so that the order makes sense to the reader. */
+const SORT_VALUES: Record<Exclude<TransactionSort, 'date'>, string> = {
+  description: 'coalesce(merchant, description) COLLATE NOCASE',
+  category: 'category_name COLLATE NOCASE',
+  account: `(
+    SELECT concat_ws(' ', institution_name, accounts.name, mask)
+    FROM accounts JOIN connections ON connections.id = connection_id
+    WHERE accounts.id = view.account_id
+  ) COLLATE NOCASE`,
+  // By size, whichever direction the money went.
+  amount: 'abs(amount_cents)',
+};
+
+/** Equal values are listed newest first. Uncategorized ones come last in either direction. */
+function orderBy(sort: TransactionSort = 'date', order: SortOrder = 'desc'): string {
+  const direction = order === 'asc' ? 'ASC' : 'DESC';
+  if (sort === 'date') return `date ${direction}, id ${direction}`;
+  return `${SORT_VALUES[sort]} ${direction} NULLS LAST, date DESC, id DESC`;
+}
+
+/** Newest first, unless sorted in another way. */
 export function listTransactions(db: DatabaseSync, filter: TransactionFilter): TransactionPage {
   const conditions = ['1 = 1'];
   const values: Record<string, string | number> = {};
@@ -112,7 +134,7 @@ export function listTransactions(db: DatabaseSync, filter: TransactionFilter): T
     .prepare(
       `WITH ${TRANSACTION_VIEW}
        SELECT * FROM view WHERE ${where}
-       ORDER BY date DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET :offset`,
+       ORDER BY ${orderBy(filter.sort, filter.order)} LIMIT ${PAGE_SIZE} OFFSET :offset`,
     )
     .all({ ...values, offset: filter.offset ?? 0 });
   const sameCurrency = totals?.currencies === 1;

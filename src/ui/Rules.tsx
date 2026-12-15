@@ -1,7 +1,9 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Category, CategoryKind, Rule } from '../core/classify.ts';
 import { CategoryPicker } from './CategoryPicker.tsx';
 import { addCategory, deleteRule, getRules, messageFor, saveRule } from './client.ts';
+import { announce, replaceLostFocus } from './focus.ts';
 
 interface Props {
   categories: Category[];
@@ -14,11 +16,18 @@ export function Rules({ categories, onCategoriesChange }: Props) {
   const [text, setText] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
 
-  const attempt = useCallback(async (work?: () => Promise<void>) => {
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const attempt = useCallback(async (work?: () => Promise<void>, done?: string) => {
     try {
       await work?.();
-      setRules(await getRules());
+      const loaded = await getRules();
+      flushSync(() => setRules(loaded));
       setProblem(undefined);
+      if (done) {
+        announce(done);
+        replaceLostFocus(() => heading.current);
+      }
     } catch (error) {
       setProblem(messageFor(error));
     }
@@ -36,16 +45,18 @@ export function Rules({ categories, onCategoriesChange }: Props) {
       await saveRule(text, categoryId);
       setText('');
       setCategoryId(null);
-    });
+    }, `Added the rule for ${text}.`);
   };
 
   return (
     <>
-      <section className="card wide">
-        <h2>Category rules</h2>
+      <section className="section">
+        <h2 ref={heading} tabIndex={-1}>
+          Category rules
+        </h2>
         <p>A rule sets the category of every transaction that contains its text.</p>
         {rules.length > 0 && (
-          <ul className="accounts">
+          <ul className="lines">
             {rules.map((rule) => (
               <li key={rule.id}>
                 <span>
@@ -54,8 +65,11 @@ export function Rules({ categories, onCategoriesChange }: Props) {
                 </span>
                 <button
                   type="button"
+                  className="link-button"
                   aria-label={`Remove the rule for ${rule.text}`}
-                  onClick={() => attempt(() => deleteRule(rule.id))}
+                  onClick={() =>
+                    attempt(() => deleteRule(rule.id), `Removed the rule for ${rule.text}.`)
+                  }
                 >
                   Remove
                 </button>
@@ -74,14 +88,18 @@ export function Rules({ categories, onCategoriesChange }: Props) {
               onChange={(event) => setText(event.target.value)}
             />
           </label>
-          <CategoryPicker
-            categories={categories}
-            value={categoryId}
-            placeholder="Choose a category"
-            label="Category for the rule"
-            onChange={setCategoryId}
-          />
-          <button type="submit" disabled={!categoryId}>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: the picker is one */}
+          <label>
+            Category
+            <CategoryPicker
+              categories={categories}
+              value={categoryId}
+              placeholder="Choose a category"
+              label="Category for the rule"
+              onChange={setCategoryId}
+            />
+          </label>
+          <button type="submit" className="primary" disabled={!categoryId}>
             Add rule
           </button>
         </form>
@@ -114,7 +132,7 @@ function NewCategory({ onAdded }: { onAdded: () => Promise<void> }) {
   }
 
   return (
-    <section className="card wide">
+    <section className="section">
       <h2>New category</h2>
       <form onSubmit={add}>
         <label>
@@ -134,7 +152,9 @@ function NewCategory({ onAdded }: { onAdded: () => Promise<void> }) {
             <option value="transfer">Neither (between your own accounts)</option>
           </select>
         </label>
-        <button type="submit">Add category</button>
+        <button type="submit" className="primary">
+          Add category
+        </button>
       </form>
       {message && (
         <p className={message.failed ? 'problem' : undefined} role="status">

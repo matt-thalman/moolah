@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { RuleReach } from '../core/api.ts';
 import {
   type Category,
   type ClassifyInput,
@@ -21,8 +22,7 @@ export function getRules(db: DatabaseSync): Rule[] {
     .all() as unknown as Rule[];
 }
 
-/** Call inside the database transaction that changed anything a classification depends on. */
-export function reclassify(db: DatabaseSync): void {
+function readInput(db: DatabaseSync): ClassifyInput {
   const rows = db
     .prepare(
       `SELECT transactions.id, account_id AS accountId, accounts.type AS accountType, date,
@@ -57,13 +57,30 @@ export function reclassify(db: DatabaseSync): void {
        WHERE status IN ('confirmed', 'rejected')`,
     )
     .all() as unknown as ClassifyInput['decisions'];
+  return { transactions, categories: getCategories(db), rules: getRules(db), decisions };
+}
 
-  const { classifications, links } = classify({
-    transactions,
-    categories: getCategories(db),
-    rules: getRules(db),
-    decisions,
-  });
+/** What a rule would change if it were added, or if it replaced the one with the same text. */
+export function previewRule(db: DatabaseSync, text: string, categoryId: string): RuleReach {
+  const input = readInput(db);
+  const isSame = (rule: Rule) => rule.text.toLowerCase() === text.toLowerCase();
+  const id = input.rules.find(isSame)?.id ?? Math.max(0, ...input.rules.map((rule) => rule.id)) + 1;
+  const rules = [...input.rules.filter((rule) => !isSame(rule)), { id, text, categoryId }];
+  const before = new Map(
+    classify(input).classifications.map((found) => [found.id, found.categoryId]),
+  );
+  const changed = new Set(
+    classify({ ...input, rules })
+      .classifications.filter((found) => found.categoryId !== before.get(found.id))
+      .map((found) => found.id),
+  );
+  const dates = input.transactions.filter((found) => changed.has(found.id)).map(({ date }) => date);
+  return { count: changed.size, earliest: dates.sort()[0] ?? null };
+}
+
+/** Call inside the database transaction that changed anything a classification depends on. */
+export function reclassify(db: DatabaseSync): void {
+  const { classifications, links } = classify(readInput(db));
 
   db.exec(`DELETE FROM classifications;
     DELETE FROM transfer_links WHERE status IN ('automatic', 'suggested');`);

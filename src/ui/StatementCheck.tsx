@@ -2,9 +2,9 @@ import { type FormEvent, useState } from 'react';
 import type { StatementPeriod } from '../core/api.ts';
 import { parseMoney } from '../core/money.ts';
 import { checkStatement } from '../core/statement.ts';
-import { AMOUNT_HELP } from './AssetForm.tsx';
 import { getStatementPeriod, messageFor } from './client.ts';
 import { formatDay, formatMoney } from './format.ts';
+import { MoneyField } from './MoneyField.tsx';
 
 const CURRENCY = 'USD';
 
@@ -37,10 +37,7 @@ export function StatementCheck({ accountId, today, owes }: Props) {
     setResult(undefined);
     const startCents = parseMoney(start);
     const endCents = parseMoney(end);
-    if (startCents === undefined || endCents === undefined) {
-      setProblem(AMOUNT_HELP);
-      return;
-    }
+    if (startCents === undefined || endCents === undefined) return;
     setWorking(true);
     try {
       const period = await getStatementPeriod(accountId, from, to);
@@ -55,7 +52,7 @@ export function StatementCheck({ accountId, today, owes }: Props) {
   }
 
   return (
-    <section className="card wide spaced">
+    <section className="section">
       <h2>Check against a statement</h2>
       <p>Copy these from a statement to see whether any transactions are missing or repeated.</p>
       <form className="statement" onSubmit={check}>
@@ -79,27 +76,13 @@ export function StatementCheck({ accountId, today, owes }: Props) {
             onChange={(event) => setTo(event.target.value)}
           />
         </label>
-        <label>
-          {owes ? 'Previous balance' : 'Starting balance'}
-          <input
-            required
-            inputMode="decimal"
-            placeholder="0.00"
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-          />
-        </label>
-        <label>
-          {owes ? 'New balance' : 'Ending balance'}
-          <input
-            required
-            inputMode="decimal"
-            placeholder="0.00"
-            value={end}
-            onChange={(event) => setEnd(event.target.value)}
-          />
-        </label>
-        <button type="submit" disabled={working}>
+        <MoneyField
+          label={owes ? 'Previous balance' : 'Starting balance'}
+          value={start}
+          onChange={setStart}
+        />
+        <MoneyField label={owes ? 'New balance' : 'Ending balance'} value={end} onChange={setEnd} />
+        <button type="submit" className="primary" disabled={working}>
           Check
         </button>
       </form>
@@ -148,6 +131,13 @@ function Outcome({ from, period, startCents, endCents }: Result) {
         <details open={differenceCents !== 0}>
           <summary>Transactions by the day they posted</summary>
           <table className="figures">
+            <thead>
+              <tr>
+                <th>Posted</th>
+                <th>Description</th>
+                <th className="amount">Amount</th>
+              </tr>
+            </thead>
             <tbody>
               {transactions.map(({ id, postedDate, description, amountCents }) => (
                 <tr key={id}>

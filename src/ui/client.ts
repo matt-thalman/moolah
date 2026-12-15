@@ -11,8 +11,10 @@ import type {
   NetWorthItemDetails,
   ReadingOptions,
   Review,
+  RuleReach,
   StatementPeriod,
   TransactionPage,
+  Undoable,
 } from '../core/api.ts';
 import type { Category, CategoryKind, Rule } from '../core/classify.ts';
 import type { Balance } from '../core/netWorth.ts';
@@ -146,8 +148,13 @@ export async function getTransactions(query: URLSearchParams): Promise<Transacti
   return (await request(`transactions?${query}`, 'GET')).json();
 }
 
-export async function setCategory(id: number, categoryId: string | null): Promise<void> {
-  await request(`transactions/${id}/category`, 'POST', { categoryId });
+export async function setCategory(id: number, categoryId: string | null): Promise<Undoable> {
+  return (await request(`transactions/${id}/category`, 'POST', { categoryId })).json();
+}
+
+/** Undoes the latest change to a category, a transfer or a rule. */
+export async function undo(undoId: number): Promise<void> {
+  await request('undo', 'POST', { undoId });
 }
 
 export async function getCashFlow(): Promise<CashFlow> {
@@ -162,8 +169,8 @@ export async function decideTransfer(
   outId: number,
   inId: number,
   isTransfer: boolean,
-): Promise<void> {
-  await request('transfers', 'POST', { outId, inId, isTransfer });
+): Promise<Undoable> {
+  return (await request('transfers', 'POST', { outId, inId, isTransfer })).json();
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -178,8 +185,18 @@ export async function getRules(): Promise<Rule[]> {
   return (await request('rules', 'GET')).json();
 }
 
-export async function saveRule(text: string, categoryId: string): Promise<void> {
-  await request('rules', 'POST', { text, categoryId });
+/** What a rule would change if it were added. */
+export async function getRuleReach(text: string, categoryId: string): Promise<RuleReach> {
+  const query = new URLSearchParams({ text, categoryId });
+  return (await request(`rules/reach?${query}`, 'GET')).json();
+}
+
+/** Also returns how many transactions it changed. */
+export async function saveRule(
+  text: string,
+  categoryId: string,
+): Promise<Undoable & { changed: number }> {
+  return (await request('rules', 'POST', { text, categoryId })).json();
 }
 
 export async function deleteRule(id: number): Promise<void> {

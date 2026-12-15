@@ -1,103 +1,159 @@
+/* Covers Western European letters. The system font fills in the rest. */
+@font-face {
+  font-family: Geist;
+  font-weight: 400 700;
+  src: url("./fonts/geist.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light dark;
-  --background: light-dark(#f6f7f7, #111615);
-  --surface: light-dark(#ffffff, #1a211f);
-  --border: light-dark(#dde2e1, #2d3735);
-  --control: light-dark(#7c8a87, #74837f);
-  --text: light-dark(#17201e, #e8eeec);
-  --muted: light-dark(#55625f, #9fadaa);
-  --accent: light-dark(#0f766e, #2dd4bf);
-  --money-in: light-dark(#15703c, #5fd38d);
-  --problem: light-dark(#a3301c, #ff9d8a);
-  --income: light-dark(#2a78d6, #3987e5);
-  --spending: light-dark(#eb6834, #d95926);
-  --on-accent: light-dark(#ffffff, #06231f);
-  --warning: light-dark(#fff4e0, #3a2a0c);
-  --warning-border: light-dark(#e0a030, #8a6420);
+  --ground: light-dark(#ffffff, #080d20);
+  --tint: light-dark(#eef1fb, #141d40);
+  --tint-strong: light-dark(#dde3f7, #202b59);
+  --line: light-dark(#dfe3f1, #1c274f);
+  --text: light-dark(#0c1533, #f2f5ff);
+  --muted: light-dark(#56608a, #9ba7d0);
+  --action: light-dark(#2a43b5, #9db4ff);
+  --problem: light-dark(#b0281a, #ffab9e);
+  --problem-tint: light-dark(#fdebe6, #3b1813);
+  --income: light-dark(#12205a, #8fb0ff);
+  --spending: light-dark(#4b62c9, #7186e6);
+  /* The board is the same in both themes. */
+  --board: #12205a;
+  --board-tint: #22317a;
+  --board-line: #33448f;
+  --board-muted: #b9c4ef;
+  --board-income: #8fb0ff;
+  /* Always means "this one", and nothing else. */
+  --mark: #ffcf3f;
+  --on-mark: #0c1533;
+  --gutter: 4rem;
   font:
-    16px / 1.5 system-ui,
+    16px / 1.5 Geist,
+    system-ui,
     sans-serif;
   color: var(--text);
-  background: var(--background);
+  background: var(--ground);
+  scrollbar-color: var(--muted) transparent;
+}
+
+/* Always there, so that the page keeps its width while a screen loads or when one is short. */
+html {
+  overflow-y: scroll;
 }
 
 body {
   margin: 0;
+  /*
+   * Geist's digits only line up in columns when asked to. This can't go beside `font` above, because
+   * the build moves `font` to the end of its rule, where it resets this.
+   */
+  font-variant-numeric: tabular-nums;
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.875rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+::selection {
+  background: var(--mark);
+  color: var(--on-mark);
 }
 
-.badge {
-  padding: 0.125rem 0.625rem;
-  border: 1px solid var(--warning-border);
-  border-radius: 999px;
-  background: var(--warning);
-  font-size: 0.8125rem;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.badge.neutral {
-  border-color: var(--border);
-  background: var(--surface);
+::placeholder {
   color: var(--muted);
+  opacity: 1;
 }
 
-main {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem;
-}
+/* Type */
 
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-
+h1,
+h2,
+h3,
 p {
   margin: 0;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-  gap: 1rem;
-  align-items: start;
+h1 {
+  font-size: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
-.card {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+/* A firm rule under the name of each list. */
+h2,
+.title {
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--text);
 }
 
-.card p,
-.heading p {
+h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+small {
   color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
-.card p:empty {
+a {
+  color: var(--action);
+  text-underline-offset: 0.2em;
+}
+
+summary {
+  width: fit-content;
+  padding: 0.25rem 0;
+  color: var(--action);
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
   display: none;
 }
 
-.narrow {
-  max-width: 34rem;
-  margin: 2rem auto;
+/* One arrow for everything: right for going somewhere, down and up for opening, closing and order. */
+summary::after,
+.sortable[aria-sort] button::after,
+.figure a .name::after,
+.rows a::after {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+  content: "";
+}
+
+summary::after,
+.sortable[aria-sort] button::after {
+  margin: 0 0.125rem 0.1875rem 0.5rem;
+  rotate: 135deg;
+}
+
+details[open] > summary::after,
+.sortable[aria-sort="ascending"] button::after {
+  margin-bottom: 0;
+  rotate: -45deg;
 }
 
 dl {
@@ -119,23 +175,24 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.key {
-  padding: 0.875rem 1rem;
-  border-radius: 8px;
-  background: var(--background);
-  font:
-    1rem / 1.7 ui-monospace,
-    Consolas,
-    monospace;
-  user-select: all;
+.problem {
+  color: var(--problem);
 }
 
-.warning {
-  margin-bottom: 1.5rem;
-  padding: 0.875rem 1.125rem;
-  border: 1px solid var(--warning-border);
-  border-radius: 10px;
-  background: var(--warning);
+.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.in {
+  font-weight: 600;
+}
+
+/* Controls */
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
 }
 
 label {
@@ -151,264 +208,6 @@ label {
   font-size: 1rem;
 }
 
-input,
-select {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 2.5rem;
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--control);
-  border-radius: 8px;
-  background: var(--surface);
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-}
-
-input[type="checkbox"] {
-  width: 1.125rem;
-  min-height: 0;
-  height: 1.125rem;
-  accent-color: var(--accent);
-}
-
-button,
-.button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--control);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-button:hover,
-.button:hover {
-  border-color: var(--accent);
-}
-
-.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.link-button {
-  padding: 0;
-  border: 0;
-  color: var(--accent);
-  font-weight: 400;
-  text-decoration: underline;
-}
-
-button:disabled {
-  border-color: var(--control);
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.brand {
-  margin-right: 1rem;
-}
-
-.top .badge {
-  margin-left: auto;
-}
-
-nav {
-  display: flex;
-  gap: 0.25rem;
-}
-
-nav a {
-  padding: 0.375rem 0.75rem;
-  white-space: nowrap;
-  border-radius: 8px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-nav a:hover {
-  color: var(--text);
-}
-
-nav a[aria-current] {
-  background: var(--background);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.card .heading {
-  margin: 0;
-}
-
-.card .problem {
-  color: var(--problem);
-}
-
-.card form {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-  width: 100%;
-}
-
-.card form label,
-form.card label {
-  width: 100%;
-}
-
-.stack {
-  display: grid;
-  gap: 1rem;
-}
-
-.wide {
-  justify-items: stretch;
-}
-
-.accounts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.accounts li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.accounts li:last-child {
-  padding-bottom: 0;
-}
-
-.accounts small {
-  display: block;
-  color: var(--muted);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.filters button {
-  min-height: 2.5rem;
-}
-
-.filters .grow {
-  flex: 1 1 9rem;
-}
-
-.empty {
-  padding: 3rem 0;
-  color: var(--muted);
-  text-align: center;
-}
-
-.amount {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.in {
-  color: var(--money-in);
-}
-
-.transactions {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.transactions th {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: left;
-}
-
-.transactions th.amount {
-  text-align: right;
-}
-
-.transactions th,
-.transactions td {
-  padding: 0.75rem 0.75rem 0.75rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.transactions .amount {
-  padding-right: 0;
-}
-
-.transactions .description {
-  overflow-wrap: anywhere;
-}
-
-.transactions .badge {
-  margin-left: 0.5rem;
-}
-
-.transactions .category,
-.transactions .account,
-.transactions .date {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.transactions .date {
-  white-space: nowrap;
-}
-
-.more {
-  display: block;
-  margin: 1.5rem auto 0;
-}
-
-a {
-  color: var(--accent);
-}
-
-h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-small {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-summary {
-  color: var(--muted);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
 .inline {
   display: flex;
   align-items: center;
@@ -419,39 +218,250 @@ summary {
   width: auto;
 }
 
-.notice {
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid var(--muted);
+  border-radius: 0;
+  background-color: var(--tint);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  accent-color: var(--action);
+  caret-color: var(--action);
+}
+
+::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.125rem 0.75rem;
+  border: 0;
+  background: var(--tint-strong);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/*
+ * The same arrow as everywhere else, pointing down. It is drawn with two gradients, because a list
+ * can't have content of its own.
+ */
+select {
+  --arrow:
+    transparent calc(50% - 1.25px), currentcolor calc(50% - 0.75px),
+    currentcolor calc(50% + 0.75px), transparent calc(50% + 1.25px);
+  padding-right: 2.25rem;
+  background-image: linear-gradient(45deg, var(--arrow)), linear-gradient(-45deg, var(--arrow));
+  background-position:
+    right calc(0.75rem + 5px) center,
+    right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  appearance: none;
+}
+
+input:hover,
+select:hover {
+  background-color: var(--tint-strong);
+}
+
+input:user-invalid {
+  border-color: var(--problem);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+input:disabled,
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button,
+.button {
+  display: inline-block;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--tint-strong);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+button:hover,
+.button:hover {
+  background: color-mix(in srgb, var(--tint-strong) 84%, var(--action));
+}
+
+.primary {
+  background: light-dark(#12205a, #9db4ff);
+  color: light-dark(#ffffff, #080d20);
+}
+
+.primary:hover {
+  background: light-dark(#2a43b5, #c4d1ff);
+}
+
+.link-button,
+.link-button:hover {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--action);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.badge {
+  padding: 0.125rem 0.5rem;
+  background: var(--tint-strong);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* The board: the menu, and what the screen below it is about. Reaches both edges of the window. */
+
+.top,
+.board,
+.result-bar {
+  --text: #ffffff;
+  --muted: var(--board-muted);
+  --line: var(--board-line);
+  --tint: var(--board-tint);
+  --tint-strong: #2d3e90;
+  --action: #ffffff;
+  --income: var(--board-income);
+  --spending: #ffffff;
+  color-scheme: dark;
+  background: var(--board);
+  color: var(--text);
+}
+
+.top,
+.board {
+  padding: 0 max(var(--gutter), (100% - 96rem) / 2);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2.5rem;
+  min-height: 5rem;
+}
+
+.brand {
+  margin-right: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.875rem;
+}
+
+nav a {
+  padding: 0.5rem 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Keeps room for the bold name, so that the menu stays still from screen to screen. */
+nav a::after {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+  content: attr(data-label);
+}
+
+nav a:hover {
+  border-color: var(--board-line);
+  color: var(--text);
+}
+
+nav a[aria-current] {
+  border-color: var(--mark);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.top .badge {
+  margin-left: auto;
+}
+
+.attention {
+  flex-basis: 100%;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.board.waiting {
+  height: 24.5rem;
+}
+
+.board-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1.125rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  gap: 0.5rem 1.5rem;
+  padding: 0.25rem 0 0.75rem;
 }
 
-.notice span {
-  flex: 1 1 20rem;
+.board-bar .inline {
+  color: var(--muted);
 }
 
-.footnote {
-  margin-top: 1.5rem;
+.board-bar select {
+  color: var(--text);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.series {
+.series,
+.line-key {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .series::before {
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: 3px;
   content: "";
 }
 
@@ -465,28 +475,241 @@ summary {
   background: var(--spending);
 }
 
-.chart {
-  margin: 0;
+.line-key::before {
+  width: 1.5rem;
+  border-top: 3px solid var(--text);
+  content: "";
 }
 
-.legend {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+.line-key.estimated::before {
+  border-top-style: dotted;
+}
+
+/* The months */
+
+.timetable {
+  container: timetable / inline-size;
+  /* Lines up the names, not the columns, with the rest of the page. */
+  margin: 0 calc(-1 * clamp(1px, 100% / var(--count) / 8, 0.75rem));
+}
+
+.years,
+.months {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+}
+
+.years {
+  height: 1.5rem;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.plot {
-  --label-space: 2.5rem;
+.years span {
+  padding-left: clamp(1px, 100cqi / var(--count) / 8, 0.75rem);
+}
+
+.months {
   position: relative;
-  height: 17.5rem;
-  margin-left: 3rem;
+  height: 20rem;
+}
+
+/* Slides to the month that was chosen. */
+.marker {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / var(--count));
+  background: var(--mark);
+  translate: calc(var(--chosen) * 100%) 0;
+  transition: translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.month {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+  /* Leaves room for the tooltip above when the keyboard scrolls to it. */
+  scroll-margin-top: 7rem;
+}
+
+.month:hover {
+  background: none;
+}
+
+.month:hover,
+.month:focus-visible {
+  z-index: 1;
+}
+
+.month:not([aria-pressed="true"]):hover .column {
+  background: var(--board-tint);
+}
+
+.month[aria-pressed="true"] {
+  --muted: var(--on-mark);
+  --income: #12205a;
+  --spending: #4b62c9;
+  color: var(--on-mark);
+}
+
+.column {
+  container: month / inline-size;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.75rem 0 1.25rem;
+}
+
+.column > * {
+  margin: 0 clamp(1px, 12.5cqi, 0.75rem);
+}
+
+.month-name {
+  font-size: clamp(0.6875rem, 26cqi, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.month-net {
+  color: var(--muted);
+  font-size: clamp(0.75rem, 16cqi, 0.9375rem);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.month[aria-pressed="true"] .month-net {
+  font-weight: 600;
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  gap: max(2px, 4%);
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+
+.bars .bar {
+  flex: 1;
+}
+
+/* Too narrow for the amount, which is still in the tooltip. */
+@container month (max-width: 3.375rem) {
+  .month-net {
+    display: none;
+  }
+}
+
+/* Too narrow for every name, so only the start of each quarter and the chosen month have one. */
+@container month (max-width: 1.4rem) {
+  .minor .month-name,
+  /* These would run into the name of the chosen month. */
+  .month:has(+ .minor[aria-pressed="true"]) .month-name,
+  .month:has(+ .month + .minor[aria-pressed="true"]) .month-name,
+  .minor[aria-pressed="true"] + .month .month-name,
+  .minor[aria-pressed="true"] + .month + .month .month-name {
+    visibility: hidden;
+  }
+
+  /* Wider than its column, so it brings its own yellow. */
+  .month[aria-pressed="true"] .month-name {
+    visibility: visible;
+    width: max-content;
+    padding-right: 0.1875rem;
+    background: var(--mark);
+  }
+}
+
+/* Above the columns or the line, so that it never covers them. */
+.tooltip {
+  --text: #0c1533;
+  --muted: #56608a;
+  display: flex;
+  visibility: hidden;
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  gap: 0.125rem 1rem;
+  padding: 0.375rem 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* Lets the pointer cross the gap to it. */
+.tooltip::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.25rem;
+  content: "";
+}
+
+.tooltip strong,
+.tooltip b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tooltip.shown,
+.months:not(.dismissed) .month:hover .tooltip,
+.months:not(.dismissed) .month:focus-visible .tooltip {
+  visibility: visible;
+}
+
+/* Only one shows at a time: the one under the pointer. */
+.months:has(.month:hover) .month:focus-visible:not(:hover) .tooltip {
+  visibility: hidden;
+}
+
+@container timetable (max-width: 37rem) {
+  .months .tooltip {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  /* Beside the month, with income and spending below them. */
+  .months .tooltip span:last-child {
+    grid-area: 1 / 2;
+  }
+}
+
+@container timetable (max-width: 22rem) {
+  .months .tooltip {
+    grid-template-columns: auto;
+  }
+
+  .months .tooltip span:last-child {
+    grid-area: auto;
+  }
+}
+
+/* Net worth over time */
+
+.trend {
+  container: trend / inline-size;
+}
+
+.plot {
+  position: relative;
+  height: 20rem;
+  margin: 1.5rem 0.5rem 0 3.5rem;
 }
 
 .grid-area {
   position: absolute;
-  inset: 0 0 var(--label-space);
+  inset: 0 0 3.25rem;
 }
 
 .gridline {
@@ -494,287 +717,19 @@ summary {
   right: 0;
   left: 0;
   height: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
+}
+
+.gridline.zero {
+  border-color: var(--muted);
 }
 
 .gridline span {
   position: absolute;
-  right: calc(100% + 0.5rem);
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  translate: 0 -50%;
-}
-
-.months {
-  display: flex;
-  position: absolute;
-  inset: 0;
-}
-
-.month {
-  display: flex;
-  position: relative;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  font-weight: 400;
-}
-
-.month:hover,
-.month[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--muted) 12%, transparent);
-}
-
-.bars {
-  display: flex;
-  flex: 1;
-  align-items: end;
-  justify-content: center;
-  gap: 2px;
-}
-
-.bars .bar {
-  width: min(32%, 1.25rem);
-  border-radius: 4px 4px 0 0;
-}
-
-.month-label {
-  flex: none;
-  height: var(--label-space);
-  padding-top: 0.375rem;
-  box-sizing: border-box;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.month[aria-pressed="true"] .month-label {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.month-label small {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: 400;
-}
-
-.tooltip {
-  display: grid;
-  visibility: hidden;
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 50%;
-  gap: 0.125rem;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+  right: calc(100% + 0.75rem);
   color: var(--muted);
   font-size: 0.8125rem;
-  text-align: left;
-  white-space: nowrap;
-  pointer-events: none;
-  translate: -50% 0;
-}
-
-.tooltip strong,
-.tooltip b {
-  color: var(--text);
-}
-
-.tooltip .series::before {
-  width: 0.75rem;
-  height: 3px;
-}
-
-.left .tooltip {
-  left: 100%;
-  translate: 0.25rem 0;
-}
-
-.right .tooltip {
-  right: 100%;
-  left: auto;
-  translate: -0.25rem 0;
-}
-
-.month:hover .tooltip,
-.month:focus-visible .tooltip {
-  visibility: visible;
-}
-
-.figures {
-  width: 100%;
-  margin-top: 0.75rem;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.figures th,
-.figures td {
-  padding: 0.375rem 0.5rem 0.375rem 0;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-.figures .amount {
-  text-align: right;
-}
-
-.month-heading {
-  margin: 2rem 0 1rem;
-}
-
-.month-heading h2 {
-  font-size: 1.375rem;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.stat {
-  align-content: start;
-  gap: 0.125rem;
-  padding: 1rem 1.25rem;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.stat strong {
-  color: var(--text);
-  font-size: 1.5rem;
-}
-
-a.stat:hover {
-  border-color: var(--accent);
-}
-
-.split {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
-  gap: 1rem;
-  align-items: start;
-}
-
-.breakdown {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.breakdown a,
-.breakdown div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.25rem 1rem;
-  margin: 0 -0.5rem;
-  padding: 0.5rem;
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.breakdown a:hover {
-  background: var(--background);
-}
-
-.breakdown .bar {
-  grid-column: 1 / -1;
-  height: 6px;
-  border-radius: 0 4px 4px 0;
-}
-
-.review {
-  margin-bottom: 2.5rem;
-}
-
-.review > p {
-  margin: 0.25rem 0 1rem;
-  color: var(--muted);
-}
-
-.review ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.line {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.line small,
-.description small {
-  display: block;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.actions .category-picker {
-  width: auto;
-}
-
-.transactions .category-picker {
-  margin-left: -0.625rem;
-  min-width: 9rem;
-  max-width: 13rem;
-  min-height: 2rem;
-  padding: 0.125rem 0.375rem;
-  border-color: transparent;
-  background: transparent;
-  font-size: 0.875rem;
-}
-
-.transactions .category-picker:hover,
-.transactions .category-picker:focus-visible {
-  border-color: var(--control);
-  background: var(--surface);
-}
-
-.offer {
-  display: flex;
-  position: sticky;
-  bottom: 1rem;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 0.75rem 1.125rem;
-  border: 1px solid var(--control);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
-}
-
-.trend .plot {
-  margin-right: 0.5rem;
-}
-
-.trend .gridline.zero {
-  border-color: var(--control);
+  translate: 0 -50%;
 }
 
 .trend svg {
@@ -786,15 +741,14 @@ a.stat:hover {
 
 .trend polyline {
   fill: none;
-  stroke: var(--income);
-  stroke-linecap: round;
+  stroke: var(--text);
   stroke-linejoin: round;
-  stroke-width: 2px;
+  stroke-width: 3px;
   vector-effect: non-scaling-stroke;
 }
 
 .trend polyline.estimated {
-  stroke-dasharray: 2 5;
+  stroke-dasharray: 3 5;
 }
 
 .trend input {
@@ -808,139 +762,1007 @@ a.stat:hover {
 }
 
 .trend .plot:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 4px;
 }
 
 .dot {
   position: absolute;
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--surface);
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 50%;
-  background: var(--income);
+  background: var(--text);
   translate: -50% -50%;
+}
+
+/* The marked day, beside its line. */
+.crosshair + .dot {
+  background: var(--mark);
 }
 
 .crosshair {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 1px solid var(--control);
+  width: 3px;
+  background: var(--mark);
+  translate: -50%;
 }
 
 .dates {
   display: flex;
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  align-items: end;
+  inset: auto 0 0;
   justify-content: space-between;
-  height: 1.75rem;
+  height: 2.625rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .dates span:only-child {
   margin-left: auto;
 }
 
-.line-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+/* Where one row no longer fits, there is room for two. */
+@container trend (max-width: 44rem) {
+  .plot {
+    margin-top: 3.25rem;
+  }
+
+  .trend .tooltip {
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+  }
 }
 
-.line-key::before {
-  width: 1.25rem;
-  border-top: 2px solid var(--income);
-  content: "";
+/* Too narrow for five dates. */
+@container trend (max-width: 30rem) {
+  .dates span:nth-child(even) {
+    display: none;
+  }
 }
 
-.line-key.estimated::before {
-  border-top-style: dotted;
+/* Investments by type */
+
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1.5rem 3rem;
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
+  list-style: none;
 }
 
-.tooltip.shown {
-  visibility: visible;
+.types .name {
+  font-size: 1.1875rem;
+  font-weight: 600;
 }
 
-.tooltip.after {
-  translate: 0.75rem 0;
+.types small {
+  margin-left: 0.25rem;
+  font-size: 0.9375rem;
 }
 
-.tooltip.before {
-  translate: calc(-100% - 0.75rem) 0;
+.types strong {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.connections-used {
-  margin-bottom: 1rem;
-  color: var(--muted);
+.types .bar {
+  height: 1.625rem;
 }
 
-.connections-used:empty {
+/* The page below the board */
+
+main {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--gutter), 1fr) minmax(0, 96rem)
+    minmax(var(--gutter), 1fr);
+  align-content: start;
+  padding-bottom: 5rem;
+}
+
+/* Only takes the focus so that the next Tab starts from a new screen's beginning. */
+main:focus {
+  outline: none;
+}
+
+main > * {
+  grid-column: 2;
+  min-width: 0;
+  margin-top: 2.5rem;
+}
+
+/* Overlaps the menu, so that rounding can't leave a line between them. */
+main > .board {
+  grid-column: 1 / -1;
+  margin-top: -1px;
+}
+
+main > :empty:not(.board) {
   display: none;
 }
 
-.manage > div {
+.notice,
+.warning {
+  padding: 0.75rem 1rem;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  background: var(--tint);
+}
+
+.warning {
+  background: var(--problem-tint);
+}
+
+/* Right below the board, these reach both edges of the window too. */
+main > :is(.notice, .warning):first-child,
+main > .board + :is(.notice, .warning) {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  padding-inline: max(var(--gutter), (100% - 96rem) / 2);
+}
+
+/*
+ * A title, and beside it the totals that the screen is about. Names, amounts and remarks line up with
+ * each other, and the smaller totals start where the second list below them does.
+ */
+.sum,
+.split.uneven {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+
+.sum {
+  /* The first row is kept without totals, so that the title stays in place when they appear. */
+  grid-template-rows: minmax(1.5rem, auto) auto auto;
+}
+
+.sum h1 {
+  grid-area: 2 / 1 / auto / span 4;
+  align-self: baseline;
+  font-size: min(2.75rem, 3.6vw);
+}
+
+.sum > .note {
+  grid-area: 3 / 1 / auto / span 4;
+}
+
+.sum > .figure {
+  grid-column: 5 / span 3;
+}
+
+.totals {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-area: 1 / 8 / span 3 / -1;
+  column-gap: 1.5rem;
+}
+
+/* With only two, each has half of the space. */
+.totals:not(:has(> :nth-child(3))) {
+  --room: 16vw;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.note {
+  padding-top: 0.5rem;
+  color: var(--muted);
+}
+
+.sum > .note:has(button) {
+  padding-top: 1rem;
+}
+
+/* How many transactions there are, and the way back. */
+.note.count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.note b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note small {
+  display: block;
+}
+
+.figure {
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+  align-items: baseline;
+}
+
+.figure a {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  align-items: baseline;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.figure .name {
+  color: var(--muted);
+}
+
+.figure a .name::after {
+  margin: 0 0 0.0625rem 0.375rem;
+  border-color: var(--action);
+}
+
+.figure strong {
+  font-size: min(1.625rem, var(--room, 10.5vw) / (var(--length) * 0.54));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.figure.main strong {
+  font-size: min(2.75rem, 21vw / (var(--length) * 0.54));
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.figure a:hover strong {
+  color: var(--action);
+}
+
+.heading,
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.heading p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.title {
+  align-items: baseline;
+}
+
+/* Leads with its amount, like the lists do. */
+.title.leading {
+  justify-content: start;
+  gap: 0 1.5rem;
+}
+
+.title.leading strong {
+  order: -1;
+  min-width: 7rem;
+  text-align: left;
+}
+
+.title h2 {
+  padding: 0;
+  border: 0;
+}
+
+.title h2 small {
+  margin-left: 0.5rem;
+}
+
+.title strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Two lists side by side, or one below the other when there is no room. */
+.split,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+  gap: 3rem clamp(2.5rem, 7vw, 6.75rem);
+  align-items: start;
+}
+
+.sum + .split {
+  margin-top: 2.25rem;
+}
+
+.split.uneven > :first-child {
+  grid-column: 1 / span 7;
+  margin-right: clamp(0rem, 4vw, 4rem);
+}
+
+.split.uneven > :last-child {
+  grid-column: 8 / -1;
+}
+
+.stack {
+  display: grid;
+  gap: 3rem;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* A list starts right at the rule above it. */
+.section > :is(h2, .title) + .rows {
+  margin-top: -1rem;
+}
+
+.section > p {
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+.section > p.problem {
+  color: var(--problem);
+}
+
+.section > p:empty,
+.section > [role="status"]:empty {
+  display: none;
+}
+
+.section > [role="status"] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.section > :is(a, button) {
+  justify-self: start;
+}
+
+.narrow {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.section form,
+form.section {
+  display: grid;
+  gap: 1rem;
+}
+
+.section form button {
+  justify-self: start;
+}
+
+form.section > button {
+  justify-self: start;
+}
+
+/* Lines that lead with their amount */
+
+.rows {
+  container: rows / inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li > * {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 4fr) minmax(0, 3fr);
+  align-items: center;
+  column-gap: 1.5rem;
+  box-sizing: border-box;
+  min-height: 2.375rem;
+  padding: 0.375rem 1.75rem 0.375rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rows .amount {
+  font-weight: 600;
+  text-align: left;
+}
+
+.rows .name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rows a {
+  position: relative;
+}
+
+.rows a::after {
+  position: absolute;
+  right: 0.25rem;
+  border-color: var(--action);
+}
+
+.rows a:hover {
+  background: var(--tint);
+}
+
+.rows a:hover .name {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.share {
+  display: block;
+}
+
+.share .bar {
+  display: block;
+  height: 0.75rem;
+}
+
+.types .share .bar {
+  height: 1.625rem;
+}
+
+@container rows (max-width: 34rem) {
+  .rows li > * {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .rows small {
+    grid-column: 2;
+  }
+
+  .rows .share {
+    display: none;
+  }
+}
+
+/* A kind of account, above its members */
+.subtotal {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding: 1rem 0 0.375rem;
+  border-bottom: 1px solid var(--muted);
+}
+
+.subtotal .amount {
+  order: -1;
+  text-align: left;
+}
+
+.subtotal + .rows .amount {
+  font-weight: 400;
+}
+
+.section > h2 + div > .subtotal {
+  padding-top: 0;
+}
+
+/* Lines with something to do at the end */
+
+.lines,
+.review ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li,
+.review li,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.lines li,
+.review li {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lines small,
+.movement small {
+  display: block;
+}
+
+.lines li > span:first-child {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+
+.review li {
+  padding: 1rem 0;
+}
+
+.review h2 + p {
+  margin: 0.75rem 0 0.25rem;
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+.review li > :first-child {
+  display: grid;
+  flex: 1 1 24rem;
+  gap: 0.75rem;
+}
+
+.review li > .movement:first-child,
+.movement {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+}
+
+.movement .amount {
+  font-weight: 600;
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.actions .category-picker {
+  width: auto;
+}
+
+/* Tables */
+
+.figures {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.figures th,
+.figures td {
+  padding: 0.4375rem 1.5rem 0.4375rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.figures th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.figures .amount {
+  text-align: right;
+}
+
+.figures :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.figures .date {
+  white-space: nowrap;
+}
+
+.figures .description {
+  overflow-wrap: anywhere;
+}
+
+.figures .description small {
+  display: block;
+}
+
+.scroll th:first-child {
+  width: 1.5rem;
+}
+
+.scroll th:nth-child(2) {
+  width: 8rem;
+}
+
+/* Every account's columns line up with the next one's. */
+.holdings th:not(:first-child) {
+  width: 14%;
+}
+
+.holding-details {
+  display: none;
+}
+
+/* A table that is too wide for the window scrolls by itself, instead of the whole page. */
+.sideways {
+  overflow-x: auto;
+}
+
+.scroll {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.disclosures,
+main > details {
   display: grid;
   gap: 0.5rem;
-  justify-items: start;
+}
+
+details[open] > :is(.sideways, table, p) {
+  margin-top: 0.75rem;
+}
+
+/* Transactions */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.board .filters {
+  padding: 0.5rem 0 1.75rem;
+}
+
+.board .filters label {
+  color: var(--muted);
+}
+
+.board .filters :is(input, select) {
+  color: var(--text);
+}
+
+.filters .grow {
+  flex: 1 1 9rem;
+}
+
+/* Side by side only where each has room for a whole name. */
+.section > .filters .grow {
+  flex-basis: 16rem;
+}
+
+.filters .search {
+  flex-basis: 14rem;
+}
+
+/* Collapsed borders would not move along with the headings. */
+.transactions {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.transactions th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-bottom: 2px solid var(--text);
+  background: var(--ground);
+  text-align: left;
+}
+
+/* Keeps the headings from covering what has the focus. */
+html:has(.transactions) {
+  scroll-padding-top: 4rem;
+}
+
+.sortable button {
+  min-height: 0;
+  padding: 0.125rem 0;
+  background: none;
+  color: var(--action);
+  font-weight: 400;
+}
+
+.sortable button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sortable[aria-sort] button {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.transactions th.amount {
+  text-align: right;
+}
+
+.transactions th,
+.transactions td {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+}
+
+.transactions td {
+  border-bottom: 1px solid var(--line);
+}
+
+.transactions .amount {
+  padding-right: 0;
+}
+
+.transactions td.amount,
+.transactions td.description {
+  font-weight: 600;
+}
+
+/* Takes the space that the other columns don't need. */
+.transactions .description {
+  width: 28%;
+  overflow-wrap: anywhere;
+}
+
+/* Leaves more for the account, whose name is longer. */
+@media (max-width: 75rem) {
+  .transactions .description {
+    width: 18%;
+  }
+}
+
+.transactions .description small {
+  display: block;
+}
+
+.transactions .badge {
+  margin-left: 0.5rem;
+  font-weight: 400;
+}
+
+.transactions :is(.category, .account, .date) {
+  color: var(--muted);
+}
+
+.transactions .date {
+  white-space: nowrap;
+}
+
+.transactions .category-picker {
+  /* Room for the longest of the built-in names. */
+  min-width: 14.5rem;
+  max-width: 16rem;
+  height: 2rem;
+  margin-left: -0.5rem;
+  padding: 0.125rem 2rem 0.125rem 0.5rem;
+  text-overflow: ellipsis;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.transactions .category-picker:hover,
+.transactions .category-picker:focus-visible {
+  background-color: var(--tint);
+}
+
+.more {
+  justify-self: start;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+main > .footnote {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The result of a change. Keeps from covering what has the focus, or the end of the page. */
+html:has(.result-bar) {
+  scroll-padding-bottom: 9rem;
+}
+
+main:has(.result-bar) {
+  padding-bottom: 9rem;
+}
+
+.result-bar {
+  display: flex;
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  box-sizing: border-box;
+  width: min(60rem, 100% - 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.result-bar > div:first-child {
+  flex: 1 1 18rem;
+}
+
+.result-bar strong {
+  font-weight: 600;
+}
+
+.result-bar small {
+  display: block;
+}
+
+/* Accounts, settings and files */
+
+.connections-used {
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+.heading + .connections-used,
+.connections-used + .connections-used {
   margin-top: 1rem;
 }
 
-.statement {
+.manage > div:not(.filters) {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  max-width: 44rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.manage > .filters {
+  margin-top: 1rem;
+}
+
+.key-text {
+  padding: 0.875rem 1rem;
+  background: var(--tint);
+  font:
+    1rem / 1.7 ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.section form.statement {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   align-items: end;
+  max-width: none;
 }
 
 .spaced {
   margin-top: 1rem;
 }
 
-.left-out,
-.allocation {
-  margin: 1rem 0;
+.import-group > p {
+  margin: 0.5rem 0;
+  color: var(--muted);
 }
 
-.asset-form {
-  margin-bottom: 1.5rem;
+.import-group summary {
+  color: var(--text);
+  font-weight: 600;
 }
 
-/* The menu gets its own row when it no longer fits beside the name. */
-@media (max-width: 60rem) {
+/* Narrow windows, and wide ones that are zoomed in */
+
+@media (max-width: 80rem) {
+  :root {
+    --gutter: 3rem;
+  }
+
   .top {
-    flex-wrap: wrap;
+    column-gap: 2rem;
   }
 
   nav {
-    flex-wrap: wrap;
-    order: 1;
-    width: 100%;
+    gap: 0 1.5rem;
   }
 }
 
-@media (max-width: 48rem) {
-  main {
-    padding: 1.5rem 1rem;
-  }
-
+/* The menu gets its own row when it no longer fits beside the name. */
+@media (max-width: 66rem) {
   .top {
-    padding: 0.75rem 1rem;
+    padding-top: 1rem;
   }
 
-  nav a {
-    padding: 0.375rem 0.5rem;
+  nav {
+    order: 1;
+    width: 100%;
   }
 
-  .holdings th:nth-child(n + 2):nth-child(-n + 4),
-  .holdings tr > td:nth-child(n + 2):nth-child(-n + 4):not(:last-child) {
-    display: none;
+  .attention {
+    order: 2;
   }
 
+  .top .badge {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+
+  .sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.25rem 2.5rem;
+  }
+
+  .sum h1 {
+    width: 100%;
+    font-size: 2.75rem;
+  }
+
+  .figure strong {
+    font-size: 1.625rem;
+  }
+
+  .sum > .note {
+    width: 100%;
+    margin-top: -1rem;
+  }
+
+  .totals {
+    display: contents;
+  }
+
+  .split.uneven {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split.uneven > :is(:first-child, :last-child) {
+    grid-column: auto;
+    margin-right: 0;
+  }
+
+  .figure,
+  .figure a {
+    display: block;
+  }
+
+  .figure :is(.name, strong) {
+    display: block;
+  }
+
+  .figure.main {
+    width: 100%;
+  }
+
+  .figure.main strong {
+    font-size: 2.75rem;
+  }
+
+  /* One line for choosing the order. */
   .transactions thead {
-    display: none;
+    display: block;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--ground);
+  }
+
+  .transactions th {
+    display: block;
+    position: static;
+    padding: 0;
+    border: 0;
   }
 
   .transactions tr {
@@ -948,7 +1770,14 @@ a.stat:hover {
     grid-template-columns: 1fr auto;
     gap: 0 1rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .transactions thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    border-bottom: 2px solid var(--text);
   }
 
   .transactions td {
@@ -958,6 +1787,7 @@ a.stat:hover {
 
   .transactions .description {
     grid-area: 1 / 1;
+    width: auto;
   }
 
   .transactions .amount {
@@ -977,42 +1807,90 @@ a.stat:hover {
     grid-area: 3 / 1 / auto / span 2;
     margin-top: 0.375rem;
   }
+}
 
-  .tooltip {
-    font-size: 0.75rem;
+@media (max-width: 48rem) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  h1,
+  .sum h1,
+  .figure.main strong {
+    font-size: clamp(1.75rem, 9vw, 2.75rem);
+  }
+
+  .months {
+    height: 15rem;
+  }
+
+  nav {
+    gap: 0 1.125rem;
+  }
+
+  main > * {
+    margin-top: 2rem;
+  }
+
+  .holdings th:nth-child(n + 2):nth-child(-n + 4),
+  .holdings tr > td:nth-child(n + 2):nth-child(-n + 4):not(:last-child) {
+    display: none;
+  }
+
+  .holdings th:last-child {
+    width: auto;
+  }
+
+  .holding-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .holding-details span {
+    white-space: nowrap;
+  }
+
+  /* The question and buttons take several lines here. */
+  html:has(.result-bar) {
+    scroll-padding-bottom: 15rem;
+  }
+
+  main:has(.result-bar) {
+    padding-bottom: 15rem;
   }
 }
 
-.manage > .filters {
-  display: flex;
-  align-items: end;
-  margin-bottom: 0;
+@media (max-width: 24rem) {
+  .top .badge {
+    margin: 0.25rem 0;
+  }
 }
 
-.card > .filters,
-details > .filters {
-  margin-bottom: 0;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none;
+  }
 }
 
-.import-group > p {
-  margin: 0.5rem 0;
-}
+/* Windows' contrast themes drop background colors, which the bars and the marker are made of. */
+@media (forced-colors: active) {
+  select {
+    background-image: none;
+    appearance: auto;
+  }
 
-.import-group summary {
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 600;
-}
+  .timetable,
+  .trend,
+  .key,
+  .share {
+    forced-color-adjust: none;
+  }
 
-.scroll {
-  max-height: 24rem;
-  overflow: auto;
-}
-
-.figures .date {
-  white-space: nowrap;
-}
-
-.figures .description {
-  overflow-wrap: anywhere;
+  .timetable,
+  .trend {
+    background: var(--board);
+  }
 }

@@ -2,7 +2,8 @@ import { type PointerEvent, useState } from 'react';
 import { addDays, daysBetween } from '../core/day.ts';
 import type { NetWorthPoint } from '../core/netWorth.ts';
 import { formatCompactMoney, formatDay, formatMoney, formatMonth } from './format.ts';
-import { rangeTicks } from './ticks.ts';
+import { keepInside, rangeTicks } from './ticks.ts';
+import { useDismiss } from './useDismiss.ts';
 
 const CURRENCY = 'USD';
 const DATE_LABELS = 5;
@@ -14,6 +15,7 @@ interface Run {
 
 export function NetWorthChart({ points }: { points: NetWorthPoint[] }) {
   const [index, setIndex] = useState<number>();
+  const { dismissed, reset } = useDismiss();
   const first = points[0]?.date ?? '';
   const last = points.at(-1)?.date ?? '';
   const length = Math.max(daysBetween(first, last), 1);
@@ -29,24 +31,26 @@ export function NetWorthChart({ points }: { points: NetWorthPoint[] }) {
   const y = (cents: number) => 100 - ((cents - bottom) / height) * 100;
 
   const runs = toRuns(points);
-  const shown = index === undefined ? undefined : points[index];
+  const chosen = index === undefined ? undefined : points[index];
+  const shown = dismissed ? undefined : chosen;
+  // The totals below the chart are today's, so today is marked until another day is pointed at.
+  const marked = chosen ?? points.at(-1);
   const choose = (event: PointerEvent<HTMLInputElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const position = ((event.clientX - left) / width) * 100;
     const distances = points.map((point) => Math.abs(x(point) - position));
     setIndex(distances.indexOf(Math.min(...distances)));
   };
+  const leave = () => {
+    setIndex(undefined);
+    reset();
+  };
 
   return (
-    <figure className="chart trend">
-      <figcaption className="legend">
-        <span className="line-key">Net worth</span>
-        {points.some(({ estimated }) => estimated) && (
-          <span className="line-key estimated">Partly estimated</span>
-        )}
-      </figcaption>
+    <div className="trend">
       <div className="plot">
-        <div className="grid-area">
+        {/* Not on the input, so that the pointer can move onto the tooltip. */}
+        <div className="grid-area" onPointerLeave={leave}>
           {ticks.map((tick) => (
             <div
               key={tick}
@@ -71,26 +75,28 @@ export function NetWorthChart({ points }: { points: NetWorthPoint[] }) {
             .map((point) => (
               <Dot key={point.date} left={x(point)} top={y(netOf(point))} />
             ))}
-          {shown && (
+          {marked && (
             <>
-              <div className="crosshair" style={{ left: `${x(shown)}%` }} />
-              <Dot left={x(shown)} top={y(netOf(shown))} />
-              <Tooltip point={shown} position={x(shown)} />
+              <div className="crosshair" style={{ left: `${x(marked)}%` }} />
+              <Dot left={x(marked)} top={y(netOf(marked))} />
             </>
           )}
+          {shown && <Tooltip point={shown} position={x(shown)} />}
           {/* Invisible, but it makes the chart work with a keyboard and a screen reader. */}
           <input
             type="range"
             aria-label="Day"
-            aria-valuetext={describe(shown ?? points.at(-1))}
+            aria-valuetext={describe(chosen ?? points.at(-1))}
             min={0}
             max={points.length - 1}
             value={index ?? points.length - 1}
-            onChange={(event) => setIndex(Number(event.target.value))}
+            onChange={(event) => {
+              setIndex(Number(event.target.value));
+              reset();
+            }}
             onFocus={() => setIndex(index ?? points.length - 1)}
-            onBlur={() => setIndex(undefined)}
+            onBlur={leave}
             onPointerMove={choose}
-            onPointerLeave={() => setIndex(undefined)}
           />
         </div>
         <div className="dates" aria-hidden="true">
@@ -99,7 +105,7 @@ export function NetWorthChart({ points }: { points: NetWorthPoint[] }) {
           ))}
         </div>
       </div>
-    </figure>
+    </div>
   );
 }
 
@@ -111,8 +117,8 @@ function Tooltip({ point, position }: { point: NetWorthPoint; position: number }
   const { date, assetsCents, debtsCents, estimated, missing } = point;
   return (
     <div
-      className={`tooltip shown ${position > 50 ? 'before' : 'after'}`}
-      style={{ left: `${position}%` }}
+      className="tooltip shown"
+      style={{ left: `${position}%`, translate: `${keepInside(position / 100)} 0` }}
     >
       <strong>{formatDay(date)}</strong>
       <span>

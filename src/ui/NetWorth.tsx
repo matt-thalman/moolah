@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { NetWorth as NetWorthData, NetWorthItemInfo } from '../core/api.ts';
 import { addDays } from '../core/day.ts';
+import { AmountRow } from './AmountRow.tsx';
 import { AssetForm } from './AssetForm.tsx';
 import { getNetWorth, messageFor } from './client.ts';
+import { Figure, Totals } from './Figure.tsx';
+import { announce } from './focus.ts';
 import { accountLabel, formatDay, formatMoney } from './format.ts';
 import { countItems, NetWorthChart, netOf } from './NetWorthChart.tsx';
 
@@ -32,6 +36,12 @@ export function NetWorth({ version }: Props) {
   const [problem, setProblem] = useState<string>();
   const [days, setDays] = useState(365);
   const [adding, setAdding] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+
+  const closeForm = () => {
+    flushSync(() => setAdding(false));
+    addButton.current?.focus();
+  };
 
   const load = useCallback(async () => {
     try {
@@ -54,20 +64,27 @@ export function NetWorth({ version }: Props) {
       </p>
     );
   }
-  if (!data) return null;
+  // Holds the board's place, so that the page doesn't jump when the balances arrive.
+  if (!data) return <div className="board waiting" />;
 
   const { today, points, change, items } = data;
   const latest = points.at(-1);
   const counted = items.filter(({ included, cents }) => included && cents !== null);
   const leftOut = items.filter(({ included, cents }) => !included || cents === null);
+  const isShown = latest !== undefined && counted.length > 0;
   const names = new Map(items.map((item) => [item.id, nameOf(item)]));
 
   return (
     <>
-      <div className="heading">
-        <h1>Net worth</h1>
-        <div className="actions">
-          {counted.length > 0 && (
+      {isShown && (
+        <div className="board">
+          <div className="board-bar">
+            <p className="key">
+              <span className="line-key">Net worth</span>
+              {points.some(({ estimated }) => estimated) && (
+                <span className="line-key estimated">Partly estimated</span>
+              )}
+            </p>
             <label className="inline">
               Show
               <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
@@ -80,28 +97,56 @@ export function NetWorth({ version }: Props) {
                   ))}
               </select>
             </label>
-          )}
-          {!adding && (
-            <button type="button" onClick={() => setAdding(true)}>
+          </div>
+          <NetWorthChart key={days} points={points} />
+        </div>
+      )}
+
+      <div className="sum">
+        <h1>Net worth</h1>
+        {!adding && (
+          <p className="note">
+            <button type="button" ref={addButton} onClick={() => setAdding(true)}>
               Add property or debt
             </button>
-          )}
-        </div>
+          </p>
+        )}
+        {isShown && (
+          <>
+            <Figure name="Today" amount={formatMoney(netOf(latest), CURRENCY)} isMain>
+              {change.since < today && change.missing.length < counted.length && (
+                <>
+                  <b>{formatMoney(change.cents, CURRENCY, true)}</b> since {formatDay(change.since)}
+                  {change.missing.length > 0 && (
+                    <small>Leaves out {countItems(change.missing.length)}</small>
+                  )}
+                </>
+              )}
+            </Figure>
+            <Totals
+              figures={[
+                { name: 'Assets', amount: formatMoney(latest.assetsCents, CURRENCY) },
+                { name: 'Debts', amount: formatMoney(-latest.debtsCents, CURRENCY) },
+              ]}
+            />
+          </>
+        )}
       </div>
 
       {adding && (
         <AssetForm
           today={today}
-          onCancel={() => setAdding(false)}
+          onCancel={closeForm}
           onAdded={async () => {
-            setAdding(false);
+            closeForm();
             await load();
+            announce('Added to your net worth.');
           }}
         />
       )}
 
       {counted.length === 0 && !adding && (
-        <section className="card narrow">
+        <section className="section narrow">
           <h2>Nothing to add up yet</h2>
           <p>Connect an account, or add something you own or owe.</p>
           <a className="button primary" href="#accounts">
@@ -110,60 +155,22 @@ export function NetWorth({ version }: Props) {
         </section>
       )}
 
-      {latest && counted.length > 0 && (
+      {isShown && (
         <>
-          <div className="stats">
-            <Stat label="Net worth" cents={netOf(latest)} />
-            <Stat label="Assets" cents={latest.assetsCents} />
-            <Stat label="Debts" cents={-latest.debtsCents} />
-            {change.since < today && change.missing.length < counted.length && (
-              <Stat
-                label={`Change since ${formatDay(change.since)}`}
-                cents={change.cents}
-                showPlus
-                note={
-                  change.missing.length > 0
-                    ? `Leaves out ${countItems(change.missing.length)}`
-                    : undefined
-                }
-              />
-            )}
+          <div className="split uneven">
+            <Side
+              title="Assets"
+              items={counted.filter(({ cents }) => (cents ?? 0) >= 0)}
+              today={today}
+            />
+            <Side
+              title="Debts"
+              items={counted.filter(({ cents }) => (cents ?? 0) < 0)}
+              today={today}
+            />
           </div>
 
-          <section className="card wide">
-            <NetWorthChart key={days} points={points} />
-            <details>
-              <summary>Show as a table</summary>
-              <table className="figures">
-                <thead>
-                  <tr>
-                    <th>Day</th>
-                    <th className="amount">Assets</th>
-                    <th className="amount">Debts</th>
-                    <th className="amount">Net worth</th>
-                    <th>Notes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {points.toReversed().map((point) => (
-                    <tr key={point.date}>
-                      <td>{formatDay(point.date)}</td>
-                      <td className="amount">{formatMoney(point.assetsCents, CURRENCY)}</td>
-                      <td className="amount">{formatMoney(-point.debtsCents, CURRENCY)}</td>
-                      <td className="amount">{formatMoney(netOf(point), CURRENCY)}</td>
-                      <td>
-                        {[
-                          point.estimated && 'Partly estimated',
-                          point.missing.length > 0 && `Leaves out ${point.missing.length}`,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
+          <div className="disclosures">
             {change.missing.length > 0 && (
               <details>
                 <summary>
@@ -180,27 +187,48 @@ export function NetWorth({ version }: Props) {
                 </ul>
               </details>
             )}
-          </section>
-
-          <div className="split spaced">
-            <Side
-              title="Assets"
-              items={counted.filter(({ cents }) => (cents ?? 0) >= 0)}
-              today={today}
-            />
-            <Side
-              title="Debts"
-              items={counted.filter(({ cents }) => (cents ?? 0) < 0)}
-              today={today}
-            />
+            <details>
+              <summary>Show every day as a table</summary>
+              <div className="sideways">
+                <table className="figures">
+                  <thead>
+                    <tr>
+                      <th>Day</th>
+                      <th className="amount">Assets</th>
+                      <th className="amount">Debts</th>
+                      <th className="amount">Net worth</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {points.toReversed().map((point) => (
+                      <tr key={point.date}>
+                        <td>{formatDay(point.date)}</td>
+                        <td className="amount">{formatMoney(point.assetsCents, CURRENCY)}</td>
+                        <td className="amount">{formatMoney(-point.debtsCents, CURRENCY)}</td>
+                        <td className="amount">{formatMoney(netOf(point), CURRENCY)}</td>
+                        <td>
+                          {[
+                            point.estimated && 'Partly estimated',
+                            point.missing.length > 0 && `Leaves out ${point.missing.length}`,
+                          ]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </div>
         </>
       )}
 
       {leftOut.length > 0 && (
-        <section className="card wide left-out">
-          <h3>Not counted</h3>
-          <ul className="accounts">
+        <section className="section">
+          <h2>Not counted</h2>
+          <ul className="rows">
             {leftOut.map((item) => (
               <Row key={item.id} item={item} today={today} sign={1} />
             ))}
@@ -217,23 +245,6 @@ export function NetWorth({ version }: Props) {
 export function nameOf({ name, mask, institution }: NetWorthItemInfo): string {
   const label = accountLabel({ name, mask });
   return institution ? `${institution} · ${label}` : label;
-}
-
-interface StatProps {
-  label: string;
-  cents: number;
-  showPlus?: boolean;
-  note?: string | undefined;
-}
-
-function Stat({ label, cents, showPlus, note }: StatProps) {
-  return (
-    <div className="card stat">
-      <span>{label}</span>
-      <strong>{formatMoney(cents, CURRENCY, showPlus)}</strong>
-      {note && <small>{note}</small>}
-    </div>
-  );
 }
 
 function Side({
@@ -257,16 +268,17 @@ function Side({
     })
     .filter(({ members }) => members.length > 0);
   return (
-    <section className="card wide">
+    <section className="section">
       <h2>{title}</h2>
       {groups.length === 0 && <p>None.</p>}
       {groups.map(({ label, members, cents }) => (
         <div key={label}>
-          <h3 className="line">
-            {label}
+          <h3 className="subtotal">
+            {/* Read after the name, but shown first, like the amounts below it. */}
+            <span>{label}</span>{' '}
             <span className="amount">{formatMoney(sign * cents, CURRENCY)}</span>
           </h3>
-          <ul className="accounts">
+          <ul className="rows">
             {members.map((item) => (
               <Row key={item.id} item={item} today={today} sign={sign} />
             ))}
@@ -282,14 +294,11 @@ function Row({ item, today, sign }: { item: NetWorthItemInfo; today: string; sig
   const isOld = asOf !== null && asOf < addDays(today, -STALE_DAYS);
   const details = [institution, isOld && `As of ${formatDay(asOf)}`].filter(Boolean).join(' · ');
   return (
-    <li>
-      <span>
-        <a href={`#item?id=${id}`}>{accountLabel({ name, mask })}</a>
-        {details && <small>{details}</small>}
-      </span>
-      <span className="amount">
-        {cents === null ? 'No balance' : formatMoney(sign * cents || 0, CURRENCY)}
-      </span>
-    </li>
+    <AmountRow
+      amount={cents === null ? 'No balance' : formatMoney(sign * cents || 0, CURRENCY)}
+      name={accountLabel({ name, mask })}
+      details={details}
+      href={`#item?id=${id}`}
+    />
   );
 }

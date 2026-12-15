@@ -1,6 +1,6 @@
 # Finance Tracker
 
-A local-only personal finance app. One Node process serves a React UI on 127.0.0.1. Read `docs/design.md` before starting a new phase.
+A local-only personal finance app. One Node process serves a React UI on 127.0.0.1. Read `docs/architecture.md` before starting a new phase.
 
 ## Protect the user's data
 
