@@ -168,10 +168,3 @@ export interface InsightsOverview {
   /** Which transactions those are, so that suggestions for others can be left out. */
   uncategorizedIds: number[];
 }
-
-export interface Preview {
-  instructions: string;
-  input: string;
-  /** Questions are answered in two steps, and the second depends on the first. */
-  note: string | null;
-}

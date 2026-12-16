@@ -2067,23 +2067,6 @@ main > .insights {
   text-align: right;
 }
 
-.preview {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.preview pre {
-  max-height: 24rem;
-  margin: 0 0 0.75rem;
-  padding: 0.75rem;
-  overflow: auto;
-  background: var(--tint);
-  font-size: 0.8125rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .choices {
   display: grid;
   gap: 0.5rem;

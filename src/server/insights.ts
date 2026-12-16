@@ -44,7 +44,6 @@ import {
   type InsightsOverview,
   type InsightsSettings,
   needsAgreement,
-  type Preview,
   type QuestionResult,
   type TestResult,
 } from '../core/insights/types.ts';
@@ -217,18 +216,6 @@ export class Insights {
     const row = this.#db.prepare('SELECT * FROM insights WHERE id = ?').get(id);
     if (!row) throw new UserError('That result no longer exists. Reload the page.');
     return toInfo(row, fingerprint(this.#db));
-  }
-
-  preview(kind: InsightKind, subject: string | null): Preview {
-    const analysis = this.#build(kind, subject);
-    return {
-      instructions: analysis.instructions,
-      input: inputText(analysis),
-      note:
-        kind === 'question'
-          ? 'This is the first of two steps. The second sends the question again with what the app counted.'
-          : null,
-    };
   }
 
   /** Starts a run and returns its id. It finishes in the background. */

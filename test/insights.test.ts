@@ -283,11 +283,16 @@ test('a question is answered with what the database counted', async (t) => {
   assert.match((unanswerable.result as QuestionResult).answer, /Net worth/);
 });
 
-test('the preview shows what would be sent, and Transactions can show just some ids', async (t) => {
+test('a run sends descriptions but no account details, and Transactions can show just some ids', async (t) => {
+  const record = join(temporaryFolder(), 'record.json');
+  process.env.FAKE_LLM_RECORD = record;
+  t.after(() => delete process.env.FAKE_LLM_RECORD);
   const app = await demo(t);
-  const preview = await app.post('/api/insights/preview', { kind: 'categories', subject: null });
-  assert.match(preview.json().input, /Sunrise Daycare/i);
-  assert.doesNotMatch(preview.json().input, /Example Bank|Everyday Checking|1234/);
+  const info = await app.run('categories', null);
+  assert.equal(info.status, 'done', info.problem ?? '');
+  const { prompt } = JSON.parse(readFileSync(record, 'utf8'));
+  assert.match(prompt, /Sunrise Daycare/i);
+  assert.doesNotMatch(prompt, /Example Bank|Everyday Checking|1234/);
 
   const page: TransactionPage = await app.get('/api/transactions');
   const ids = page.transactions.slice(0, 3).map(({ id }) => id);

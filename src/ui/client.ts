@@ -24,7 +24,6 @@ import type {
   InsightKind,
   InsightsOverview,
   InsightsSettings,
-  Preview,
   ProgramInfo,
   TestResult,
 } from '../core/insights/types.ts';
@@ -281,11 +280,6 @@ export async function findPrograms(): Promise<ProgramInfo[]> {
 /** Runs the command with made-up figures. */
 export async function testCommand(settings: CommandSettings): Promise<TestResult> {
   return (await request('insights/test', 'POST', settings)).json();
-}
-
-/** What a run would send, without sending it. */
-export async function previewInsight(kind: InsightKind, subject: string | null): Promise<Preview> {
-  return (await request('insights/preview', 'POST', { kind, subject })).json();
 }
 
 /** Starts a run, which finishes in the background. Returns its id. */

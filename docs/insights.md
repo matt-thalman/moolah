@@ -277,8 +277,6 @@ Descriptions can include people's names, for example from payment apps. They're 
 
 **Turning it on.** In Settings, **Insights** is off in a new data folder. Turning it on shows what is sent, where it goes for the chosen command (for Claude, to Anthropic under the terms of your Claude account), and that a local model keeps it on your computer. What you agreed to is saved with the command, as described in [What is stored](#what-is-stored). The demo needs no consent, because its data is made up.
 
-**Seeing what's sent.** Every run has **Show what will be sent**, which shows the exact text before you start it.
-
 **Logs.** The app logs that a run started, which analysis, how long it took, and whether it worked. It never logs the input, the output or the CLI's error text, which could repeat the input. A failure keeps only the exit code and the kind of problem, as `SourceError` does for Plaid.
 
 ## Data model
@@ -367,7 +365,6 @@ The Transactions screen needs a filter for a list of transaction ids, so that a 
 | Route                      | Method | Purpose                                                                     |
 | -------------------------- | ------ | --------------------------------------------------------------------------- |
 | `/api/insights`            | GET    | The newest results and whether one is running                               |
-| `/api/insights/preview`    | POST   | The exact input a run would send                                            |
 | `/api/insights/run`        | POST   | Starts a run. Returns its id                                                |
 | `/api/insights/:id`        | GET    | A run's status and result                                                   |
 | `/api/insights/:id/cancel` | POST   | Ends a run                                                                  |
@@ -379,7 +376,7 @@ The Transactions screen needs a filter for a list of transaction ids, so that a 
 
 Two routes elsewhere support the screen. `POST /api/transactions/categories` sets the categories of several transactions as one change that can be undone, and `GET /api/transactions` takes `ids`, a comma-separated list, so that a point or a recurring charge can open exactly its transactions.
 
-Looking for programs is a POST because it starts them. The UI checks a running result every two seconds. The preview is a POST because it returns your data in a form meant to leave the computer.
+Looking for programs is a POST because it starts them. The UI checks a running result every two seconds.
 
 ## Code layout
 

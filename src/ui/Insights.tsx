@@ -9,7 +9,6 @@ import type {
   InsightKind,
   InsightsOverview,
   MonthResult,
-  Preview,
   QuestionResult,
   RecurringResult,
   SuggestedRule,
@@ -22,7 +21,6 @@ import {
   getInsights,
   getRuleReach,
   messageFor,
-  previewInsight,
   runInsight,
   saveRule,
   setCategories,
@@ -104,7 +102,7 @@ export function Insights({ categories, version, query }: Props) {
           </h2>
           <p>
             Choose an AI tool, such as Claude Code or GitHub Copilot, and turn on Insights in
-            Settings. You can see what would be sent before each run.
+            Settings.
           </p>
           <a className="button primary" href={addressOf('settings', '')}>
             Set up Insights in Settings
@@ -219,19 +217,10 @@ interface RunProps extends SectionProps {
   disabled?: boolean;
 }
 
-/** When a result was made and by what, and the buttons to run it again, cancel it or preview it. */
+/** When a result was made and by what, and the buttons to run it again or cancel it. */
 function RunControls({ overview, isRunning, onChange, kind, subject, action, disabled }: RunProps) {
   const { latest, done } = resultsFor(overview, kind, subject);
   const [problem, setProblem] = useState<string>();
-  const [preview, setPreview] = useState<Preview | string>();
-  const [isPreviewOpen, setPreviewOpen] = useState(false);
-
-  // A preview is for one subject.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: cleared when the subject changes
-  useEffect(() => {
-    setPreview(undefined);
-    setPreviewOpen(false);
-  }, [subject]);
 
   const attempt = async (work: () => Promise<unknown>) => {
     try {
@@ -240,16 +229,6 @@ function RunControls({ overview, isRunning, onChange, kind, subject, action, dis
       await onChange();
     } catch (error) {
       setProblem(messageFor(error));
-    }
-  };
-
-  const openPreview = async (open: boolean) => {
-    setPreviewOpen(open);
-    if (!open || preview) return;
-    try {
-      setPreview(await previewInsight(kind, subject));
-    } catch (error) {
-      setPreview(messageFor(error));
     }
   };
 
@@ -288,21 +267,6 @@ function RunControls({ overview, isRunning, onChange, kind, subject, action, dis
         <p className="problem" role="alert">
           {problem}
         </p>
-      )}
-      {!disabled && (
-        <details open={isPreviewOpen} onToggle={(event) => openPreview(event.currentTarget.open)}>
-          <summary>Show what will be sent</summary>
-          {typeof preview === 'string' && <p className="problem">{preview}</p>}
-          {typeof preview === 'object' && (
-            <div className="preview">
-              {preview.note && <p>{preview.note}</p>}
-              <h3>Instructions</h3>
-              <pre>{preview.instructions}</pre>
-              <h3>Your data</h3>
-              <pre>{preview.input}</pre>
-            </div>
-          )}
-        </details>
       )}
     </div>
   );

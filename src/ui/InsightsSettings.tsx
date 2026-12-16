@@ -171,7 +171,7 @@ export function InsightsSettings({ status }: { status: AppStatus }) {
         </p>
         <p>
           Descriptions are sent as they are, so they can include people's names, for example from
-          payment apps. You can see exactly what will be sent before each run.
+          payment apps.
         </p>
         <div className="inline">
           <button type="button" className="primary" onClick={() => save(true)}>

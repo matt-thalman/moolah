@@ -71,13 +71,6 @@ export function addInsightRoutes(
     async (request) => insights.test(request.body),
   );
 
-  // A POST, because it returns your data in the form that would leave this computer.
-  app.post<{ Body: { kind: InsightKind; subject: string | null } }>(
-    '/api/insights/preview',
-    { schema: { body: runSchema } },
-    async (request) => insights.preview(request.body.kind, request.body.subject),
-  );
-
   app.post<{ Body: { kind: InsightKind; subject: string | null } }>(
     '/api/insights/run',
     { schema: { body: runSchema } },
