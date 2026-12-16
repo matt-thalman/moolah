@@ -70,13 +70,20 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
       return reply.code(403).send({ error: 'Unexpected origin' });
     }
 
-    const path = request.url.split('?')[0] ?? '';
-    if (path.startsWith('/api/')) {
+    // The router would also accept a whole address here, as sent to a proxy, and route it by its path.
+    if (!request.url.startsWith('/')) return reply.code(400).send({ error: 'Unexpected address' });
+
+    // The router decodes the path, so /%61pi/status runs /api/status. Check the route that will run,
+    // and also the path as sent, so an API address with no route still needs a session.
+    const sent = request.url.split('?')[0] ?? '';
+    const routed = request.routeOptions.url ?? '';
+    const isUnder = (prefix: string) => sent.startsWith(prefix) || routed.startsWith(prefix);
+    if (isUnder('/api/')) {
       reply.header('Cache-Control', 'no-store');
       if (!matches(readCookie(cookie, cookieName), token)) {
         return reply.code(401).send({ error: 'Not signed in' });
       }
-      if (mode === 'demo' && path.startsWith('/api/plaid/')) {
+      if (mode === 'demo' && isUnder('/api/plaid/')) {
         return reply.code(400).send({ error: "The demo can't connect to Plaid." });
       }
     }

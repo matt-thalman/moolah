@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { type AddressInfo, connect } from 'node:net';
 import { test } from 'node:test';
 import { AppKey } from '../src/server/appKey.ts';
-import { CONNECT, ORIGIN, startApp, startWithPlaid } from './app.ts';
+import { CONNECT, HOST, ORIGIN, startApp, startWithPlaid } from './app.ts';
 import { FAKE_KEYS, fakeAccount, fakeTransaction } from './fakePlaid.ts';
 
 test('the launch link signs the browser in', async (t) => {
@@ -22,6 +23,49 @@ test('the API needs a session', async (t) => {
   const wrong = { cookie: `${cookie.split('=')[0]}=wrong` };
   assert.equal((await send('/api/status', { headers: wrong })).statusCode, 401);
 });
+
+test('another way of writing an API address still needs a session', async (t) => {
+  const { app, send } = await startApp(t);
+  // The router decodes these to /api/..., so a check of the address as sent would miss them.
+  for (const url of ['/%61pi/status', '/%61%70%69/status', '/%61pi/transactions']) {
+    assert.equal((await send(url)).statusCode, 401, url);
+  }
+  // An encoded slash stays encoded, so this names no route at all.
+  assert.equal((await send('/api%2Fstatus')).statusCode, 404);
+  const headers = { origin: ORIGIN };
+  const key = await send('/%61pi/recovery-key', { method: 'POST', headers });
+  assert.equal(key.statusCode, 401);
+
+  // A full address in the request line, as sent to a proxy, is refused, because the router
+  // would route it by its path.
+  await app.listen({ host: '127.0.0.1', port: 0 });
+  const { port } = app.server.address() as AddressInfo;
+  const status = await sendRaw(port, `GET http://${HOST}/api/status HTTP/1.1\r\nHost: ${HOST}`);
+  assert.equal(status, 400);
+});
+
+test('the demo refuses Plaid however its address is written', async (t) => {
+  const { post } = await startApp(t, undefined, 'demo');
+  const response = await post('/%61pi/plaid/keys', FAKE_KEYS);
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.json().error, "The demo can't connect to Plaid.");
+});
+
+/** Sends a request exactly as written, which `inject` would tidy up, and returns its status. */
+function sendRaw(port: number, head: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const socket = connect(port, '127.0.0.1', () =>
+      socket.write(`${head}\r\nConnection: close\r\n\r\n`),
+    );
+    let reply = '';
+    socket.setEncoding('utf8');
+    socket.on('data', (chunk) => {
+      reply += chunk;
+    });
+    socket.on('error', reject);
+    socket.on('end', () => resolve(Number(reply.split(' ')[1])));
+  });
+}
 
 test('other websites cannot use the API, even with the session cookie', async (t) => {
   const { send, cookie } = await startApp(t);

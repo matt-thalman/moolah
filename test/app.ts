@@ -11,7 +11,7 @@ import { Syncer } from '../src/server/sync.ts';
 import { FAKE_KEYS, FakePlaid } from './fakePlaid.ts';
 import { temporaryFolder } from './helpers.ts';
 
-const HOST = '127.0.0.1:4783';
+export const HOST = '127.0.0.1:4783';
 export const ORIGIN = `http://${HOST}`;
 
 export async function startApp(
@@ -45,7 +45,7 @@ export async function startApp(
   const get = async (url: string) => (await send(url, { headers: { cookie } })).json();
   const post = (url: string, payload: object = {}) =>
     send(url, { method: 'POST', payload, headers: { cookie, origin: ORIGIN } });
-  return { store, syncer, send, get, post, launch, cookie };
+  return { app, store, syncer, send, get, post, launch, cookie };
 }
 
 export async function startWithPlaid(t: TestContext) {
