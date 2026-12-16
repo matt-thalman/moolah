@@ -84,7 +84,7 @@ No other brand commitments have been made.
 ## Evidence on Hand
 
 - `npm run demo -- --no-open` runs the app with two years of made-up finances from `src/server/demo.ts`.
-- `docs/cash-flow.png` and `docs/net-worth.png` are screenshots of that demo.
+- `docs/cash-flow.png`, `docs/net-worth.png`, `docs/transactions.png`, `docs/investments.png` and `docs/insights.png` are screenshots of that demo.
 
 There are no users to quote, testimonials, usage figures or reviews. Don't invent any. Use only made-up or Plaid Sandbox data in mockups, screenshots and docs, and never open `~/.finance-tracker`.
 

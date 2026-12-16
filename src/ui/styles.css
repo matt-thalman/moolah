@@ -1136,6 +1136,8 @@ main > .board + :is(.notice, .warning) {
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* Beside a taller column, keeps its rows together at the top instead of spreading them out. */
+  align-content: start;
   gap: 1rem;
 }
 

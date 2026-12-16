@@ -6,7 +6,8 @@ A local app for seeing your cash flow and net worth across all your accounts. It
 
 - **Cash flow:** monthly income and spending, without transfers between your own accounts or card payments.
 - **Net worth:** cash, investments, loans and property over time.
-- **Local:** your data is stored only on your computer, with no hosted service or tracking. Plaid sees the bank accounts you connect through it.
+- **Insights:** an AI tool you choose, such as Claude Code or a model on your computer, explains each month and finds recurring charges. It's off until you turn it on, and the app works out every figure it shows.
+- **Local:** your data is stored only on your computer, with no hosted service or tracking. Plaid sees the bank accounts you connect through it, and an AI tool's provider sees what Insights sends it.
 
 It connects to banks through your own [Plaid](https://plaid.com) account, and can import CSV, OFX and QFX files. It supports US dollars only. It's a personal project in early development, so check its numbers against your statements.
 
@@ -24,6 +25,14 @@ npm run demo
 The app opens in your browser with two years of made-up finances. It needs no sign-up, and can't connect to a bank. To stop it, press Ctrl+C in the terminal, which also deletes the demo's data.
 
 ![Net worth over a year, with assets and debts listed below](docs/net-worth.png)
+
+![Transactions from every account, with filters for account, category and dates](docs/transactions.png)
+
+![Investment holdings in each account, split into funds and stocks](docs/investments.png)
+
+The demo turns on Insights with the first AI tool it finds: Claude Code, GitHub Copilot or Ollama. The [Insights doc](docs/insights.md) explains what it sends and where.
+
+![Insights explaining November: spending above usual, uncategorized payments and a rise in net worth](docs/insights.png)
 
 ## Use it with your own data
 
