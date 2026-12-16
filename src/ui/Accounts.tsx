@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  type AccountInfo,
-  type AppStatus,
-  type ConnectionInfo,
-  TRIAL_CONNECTIONS,
-} from '../core/api.ts';
+import type { AccountInfo, AppStatus, ConnectionInfo } from '../core/api.ts';
 import { AmountRow } from './AmountRow.tsx';
 import {
   addConnection,
@@ -112,8 +107,6 @@ export function Accounts({ status, connections, onChange }: Props) {
         </section>
       )}
 
-      {status.plaid === 'ready' && isReal && <ConnectionsUsed used={status.connectionsUsed} />}
-
       {status.plaid === 'ready' && connections.length === 0 && (
         <section className="section narrow">
           {isReal ? (
@@ -173,16 +166,6 @@ export function Accounts({ status, connections, onChange }: Props) {
 /** Such as "Credit card" or "IRA". */
 function describeType({ subtype, type }: AccountInfo): string {
   return capitalize(subtype ?? type).replace(/\b(ira|hsa|cd)\b/gi, (name) => name.toUpperCase());
-}
-
-function ConnectionsUsed({ used }: { used: number }) {
-  return (
-    <p className="connections-used">
-      {used >= TRIAL_CONNECTIONS
-        ? `All ${TRIAL_CONNECTIONS} connections on Plaid's free Trial plan are used, so it won't accept another bank.`
-        : `${used} of the ${TRIAL_CONNECTIONS} connections on Plaid's free Trial plan are used. Each sign-in you add uses one for good, even if you disconnect it later.`}
-    </p>
-  );
 }
 
 interface ConnectionProps {

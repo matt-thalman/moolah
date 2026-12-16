@@ -19,14 +19,8 @@ import type {
   RecurringResult,
 } from '../src/core/insights/types.ts';
 import { fillWithDemoData } from '../src/server/demo.ts';
-import { runQuery } from '../src/server/insights.ts';
-import {
-  askOverAcp,
-  claudeArgs,
-  copilotArgs,
-  type LlmError,
-  readClaude,
-} from '../src/server/llm.ts';
+import { describeProblem, runQuery } from '../src/server/insights.ts';
+import { askOverAcp, claudeArgs, copilotArgs, LlmError, readClaude } from '../src/server/llm.ts';
 import { startApp } from './app.ts';
 import { temporaryFolder } from './helpers.ts';
 
@@ -354,6 +348,16 @@ test('Claude Code runs with no tools and saves no session', () => {
   assert.throws(
     () => readClaude('', 2),
     (error: LlmError) => error.code === 'EXIT' && error.exitCode === 2,
+  );
+  // A token in the environment takes the place of the CLI's sign-in, so signing in again won't help.
+  const signedOut = new LlmError('SIGNED_OUT');
+  assert.match(describeProblem(signedOut, settings, {}), /isn't signed in/);
+  const withToken = describeProblem(signedOut, settings, { CLAUDE_CODE_OAUTH_TOKEN: 'made-up' });
+  assert.match(withToken, /CLAUDE_CODE_OAUTH_TOKEN/);
+  assert.ok(!withToken.includes('made-up'));
+  assert.match(
+    describeProblem(signedOut, { ...settings, kind: 'ollama' }, { CLAUDE_CODE_OAUTH_TOKEN: 'x' }),
+    /isn't signed in/,
   );
 
   const copilot = copilotArgs({ ...settings, kind: 'copilot', maxAiCredits: 3 });

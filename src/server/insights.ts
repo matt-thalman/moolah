@@ -668,8 +668,15 @@ const NAMES: Record<CommandKind, string> = {
   custom: 'the program',
 };
 
-/** What went wrong, in words that say what to do. Never what the command printed. */
-export function describeProblem(error: unknown, settings: CommandSettings): string {
+/**
+ * What went wrong, in words that say what to do. Never what the command printed. `env` is where the
+ * command's environment came from, since a token there takes the place of the CLI's own sign-in.
+ */
+export function describeProblem(
+  error: unknown,
+  settings: CommandSettings,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
   if (error instanceof UserError) return error.message;
   if (error instanceof CheckError) {
     return "The answer included something the app couldn't check, such as a figure it didn't work out itself, even after asking again. Try again, or try another model.";
@@ -685,6 +692,10 @@ export function describeProblem(error: unknown, settings: CommandSettings): stri
     case 'CMD_FILE':
       return `${name} is started by a .cmd or .bat file, which Finance Tracker won't run. Enter the path to the program itself in Settings.`;
     case 'SIGNED_OUT':
+      // Claude Code prefers this token to its own sign-in, so signing in again wouldn't help.
+      if (settings.kind === 'claude' && env.CLAUDE_CODE_OAUTH_TOKEN) {
+        return 'Claude Code rejected the token in the CLAUDE_CODE_OAUTH_TOKEN environment variable, which it uses instead of its own sign-in. Make a new one with "claude setup-token", or remove the variable, then restart Finance Tracker from a new terminal.';
+      }
       return `${name} isn't signed in, or its sign-in has expired. Run it in a terminal to sign in again.`;
     case 'NO_MODEL':
       return 'Choose a model for Ollama in Settings.';

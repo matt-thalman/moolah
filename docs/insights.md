@@ -99,6 +99,8 @@ claude -p --output-format json --json-schema <schema> --system-prompt <instructi
 
 The app reads the result and any reported cost from Claude's JSON. It keeps the cost with the result, but the Insights screen doesn't show it.
 
+Claude Code gets the app's environment, and a `CLAUDE_CODE_OAUTH_TOKEN` there, such as one made by `claude setup-token`, takes the place of its own sign-in. If that token has expired or been revoked, Claude Code fails with a 401 even though `claude` is signed in, and signing in again doesn't help. When the variable is set, the sign-in error names it and says to make a new token or remove the variable.
+
 ### GitHub Copilot
 
 Copilot ignores stdin with `-p`, and its attachments must be images or documents, so the prompt can't be sent that way without putting it in the arguments, which other programs on the computer can see. Instead, Copilot runs as an [Agent Client Protocol](https://agentclientprotocol.com) server, which takes messages on stdin:

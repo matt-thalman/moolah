@@ -26,9 +26,6 @@ export interface AppStatus {
   connectionsUsed: number;
 }
 
-/** How many real connections Plaid's free Trial plan allows, ever. */
-export const TRIAL_CONNECTIONS = 10;
-
 export interface AccountInfo {
   id: number;
   name: string;
