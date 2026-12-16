@@ -1,6 +1,6 @@
 # Moolah
 
-A local app for seeing your cash flow and net worth across all your accounts. It runs on your own computer, and your financial data never goes in this repo.
+A local app for seeing your cash flow and net worth across all your accounts. It runs on your local computer.
 
 ![Monthly income and spending for a year, with this month's totals below](docs/cash-flow.png)
 
