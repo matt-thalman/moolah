@@ -15,7 +15,7 @@ export function openDatabase(path: string): DatabaseSync {
   } catch (error) {
     db.close();
     if ((error as { errcode?: number }).errcode === SQLITE_BUSY) {
-      throw new UserError('Finance Tracker is already running. Close it and try again.');
+      throw new UserError('Moolah is already running. Close it and try again.');
     }
     throw error;
   }
@@ -33,9 +33,7 @@ export function pendingMigrations(db: DatabaseSync): string[] {
     .sort();
   const version = schemaVersion(db);
   if (version > names.length) {
-    throw new UserError(
-      'This data was saved by a newer version of Finance Tracker. Update the app.',
-    );
+    throw new UserError('This data was saved by a newer version of Moolah. Update the app.');
   }
   return names.slice(version);
 }

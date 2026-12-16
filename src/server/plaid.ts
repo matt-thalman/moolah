@@ -106,7 +106,7 @@ export class PlaidSource {
     chooseAccounts = false,
   ): Promise<string> {
     const response = await this.#call<{ link_token: string }>('/link/token/create', {
-      client_name: 'Finance Tracker',
+      client_name: 'Moolah',
       language: 'en',
       country_codes: ['US'],
       user: { client_user_id: userId },

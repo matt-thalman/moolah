@@ -1,0 +1,36 @@
+{
+  "brand": "Moolah",
+  "tagline": "Your money, kept at home",
+  "brief": "A free, local-only app for a monthly look at cash flow and net worth. The data stays on your own computer. The name is playful; the app is calm, plain and square.",
+  "adjectives": ["private", "plain-spoken", "cheeky", "steady"],
+  "criteria": "Success: owns the pun, matches the app's square, flat board, sharp at 16 px, works in one colour, and doesn't look like a bank.",
+  "mockups": ["favicon-tab", "app-icon", "readme", "terminal", "website", "sticker"],
+  "nav": ["Cash flow", "Net worth", "Transactions"],
+  "brand_color": "#12205a",
+  "tile_color": "#12205a",
+  "greyscale": false,
+  "final": true,
+  "concepts": [
+    {
+      "name": "Moo",
+      "symbol": "../logo/moolah-symbol-color.svg",
+      "lockup": "../logo/moolah-horizontal-color.svg",
+      "symbol_on_tile": "../logo/moolah-symbol-reversed.svg",
+      "symbol_on_dark": "../logo/moolah-symbol-reversed.svg",
+      "lockup_on_dark": "../logo/moolah-horizontal-reversed.svg",
+      "stacked_on_tile": "../logo/moolah-stacked-reversed.svg",
+      "idea": "A square cow whose two nostrils are the oo in Moolah.",
+      "rationale": [
+        "The pun reads at a glance and stays friendly, not bank-like",
+        "Built on a 16-unit grid, so it's pixel-sharp at 16 and 32 px",
+        "Square and flat, in the app's own deep blue and yellow"
+      ]
+    }
+  ],
+  "recommendation": "Moo: the deep blue cow with the yellow muzzle.",
+  "next_steps": [
+    "Rename the app and swap in the new favicon",
+    "Use the white cow on the app's board",
+    "Run a trademark search before going public"
+  ]
+}

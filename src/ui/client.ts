@@ -53,7 +53,7 @@ async function request(path: string, method: 'GET' | 'POST', body?: object): Pro
 export function messageFor(error: unknown): string {
   return error instanceof ApiError
     ? error.message
-    : "Finance Tracker isn't responding. Check that it's still running in the terminal.";
+    : "Moolah isn't responding. Check that it's still running in the terminal.";
 }
 
 export async function getStatus(): Promise<AppStatus> {

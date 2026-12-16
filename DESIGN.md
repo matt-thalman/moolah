@@ -1,5 +1,5 @@
 ---
-name: Finance Tracker
+name: Moolah
 description: A timetable of the year's months, with the chosen one opened up below it
 colors:
   ground: "#ffffff"
@@ -214,7 +214,7 @@ components:
     padding: "0.875rem 1.25rem"
 ---
 
-# Design System: Finance Tracker
+# Design System: Moolah
 
 ## Overview
 
@@ -248,7 +248,7 @@ Almost everything is blue or a gray that leans blue, with one yellow and one red
 
 ### Secondary
 
-- **Yellow** (`mark`): the line under the current menu item, the chosen month's column, the marked day on the net worth line, and selected text. Words on it use `on-mark`.
+- **Yellow** (`mark`): the line under the current menu item, the chosen month's column, the marked day on the net worth line, selected text, and the cow's muzzle in the logo. Words on it use `on-mark`.
 
 ### Tertiary
 
@@ -267,7 +267,7 @@ Almost everything is blue or a gray that leans blue, with one yellow and one red
 
 ### Named Rules
 
-**The This One Rule.** Yellow only ever means "this one". It never warns, decorates, or marks a button. If two things on a screen are yellow, they must answer different questions, like which screen and which month.
+**The This One Rule.** Yellow only ever means "this one". It never warns, decorates, or marks a button. If two things on a screen are yellow, they must answer different questions, like which screen and which month. The one exception is the cow's muzzle in the logo, which is part of the brand and never moves.
 
 **The Left and Right Rule.** Income is always the left bar and spending the right one, because color can't be the only signal. The key names them in the same order. On the yellow column both change color to stay readable, but never swap places.
 
@@ -290,7 +290,7 @@ The owner chose Geist, so it stays. The app serves the file itself, in weights f
 - **Total** (600, 1.625rem, 1.2): the smaller amounts beside the main one, and the amounts on the Investments board. A long amount is shown smaller, so that it stays in its column.
 - **Board name** (600, 1.1875rem): the types on the Investments board, with their share beside them at 0.9375rem (`board-share`).
 - **Month** (600, 1.1875rem) and **month net** (400, 0.9375rem): the top of each column. Both shrink with the column, to 0.6875rem and 0.75rem.
-- **Title** (600, 1.125rem, 1.4): the name of a list or section, and the app's name.
+- **Title** (600, 1.125rem, 1.4): the name of a list or section.
 - **Subtitle** (600, 1rem): a group inside a list, such as Cash or Loans.
 - **Body** (400, 1rem, 1.5): everything else. Explanations stay under 44rem wide.
 - **Action** (600, 1rem): buttons and the current menu item. Amounts that lead a list have this weight too.
@@ -326,7 +326,7 @@ Short messages and first steps stay under 36rem wide.
 Narrower windows, and wide ones that are zoomed in, keep everything working:
 
 - **80rem and below:** the sides drop to 3rem, and the menu closes up a little.
-- **66rem and below:** the menu moves to its own row under the app's name.
+- **66rem and below:** the menu moves to its own row under the logo.
 - **60rem and below:** the sides drop to 1.5rem, the 12 columns end, and the lists go below each other. Each transaction becomes a small block with its amount at the top right.
 - **48rem and below:** the sides drop to 1rem and the months get shorter, and some details of a holding move under its name.
 
@@ -389,7 +389,7 @@ A small square label in stronger blue-gray. It says that something isn't final, 
 
 ### Navigation
 
-Plain words in a row on the board, beside the app's name. They are gray-blue, and turn white with a faint line below under the pointer. The current one is white and semibold, with a 3px yellow line. Each word keeps room for its semibold form, so the menu never moves. A screen that isn't in the menu marks the item it belongs to.
+Plain words in a row on the board, beside the logo. They are gray-blue, and turn white with a faint line below under the pointer. The current one is white and semibold, with a 3px yellow line. Each word keeps room for its semibold form, so the menu never moves. A screen that isn't in the menu marks the item it belongs to.
 
 ### The Months
 
@@ -443,7 +443,7 @@ For several figures per row, and for transactions. The words come first, and the
 
 ### Don't:
 
-- **Don't** use yellow for anything but "this one".
+- **Don't** use yellow for anything but "this one", apart from the cow's muzzle in the logo.
 - **Don't** put cards, outlines or rounded corners on the page.
 - **Don't** put a shadow on anything that doesn't float.
 - **Don't** show spending or negative amounts in red. Red means that something needs fixing.

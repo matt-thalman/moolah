@@ -16,7 +16,7 @@ The repo is meant to be public, and others may run the demo or use the app. Thei
 
 ## Product Purpose
 
-Finance Tracker shows monthly cash flow and net worth across every account in one place. It downloads transactions and balances from financial institutions, or reads them from files, and stores them in a local database.
+Moolah shows monthly cash flow and net worth across every account in one place. It downloads transactions and balances from financial institutions, or reads them from files, and stores them in a local database.
 
 Success means, in this order:
 
@@ -75,11 +75,11 @@ Positive amounts mean money in, and debts are negative balances.
 
 ## Brand Commitments
 
-- **Name:** Finance Tracker
-- **Icon:** `src/ui/public/icon.svg`
+- **Name:** Moolah
+- **Logo:** a square cow with a yellow muzzle on a deep blue tile. `brand/README.md` says which file to use where. The app's header shows the reversed logo, a white cow with its yellow muzzle, `src/ui/public/logo.svg`, and the browser tab shows the tile, `src/ui/public/icon.svg`.
 - **Voice, as used in the app today:** plain, short and direct. Messages say what happened and what to do next, such as "Check that it's still running in the terminal, then reload this page."
 
-No other brand commitments have been made.
+No other brand commitments have been made. The data folder, the keychain entry and other internal names still say `finance-tracker`, because changing them would strand existing data.
 
 ## Evidence on Hand
 

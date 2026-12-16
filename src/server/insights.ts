@@ -674,14 +674,14 @@ export function describeProblem(
   switch (error.code) {
     case 'NOT_FOUND':
       return settings.kind === 'custom'
-        ? `Finance Tracker couldn't find ${name}. Check the program in Settings.`
-        : `Finance Tracker couldn't find ${name}. Install it, or enter where it is in Settings.`;
+        ? `Moolah couldn't find ${name}. Check the program in Settings.`
+        : `Moolah couldn't find ${name}. Install it, or enter where it is in Settings.`;
     case 'CMD_FILE':
-      return `${name} is started by a .cmd or .bat file, which Finance Tracker won't run. Enter the path to the program itself in Settings.`;
+      return `${name} is started by a .cmd or .bat file, which Moolah won't run. Enter the path to the program itself in Settings.`;
     case 'SIGNED_OUT':
       // Claude Code prefers this token to its own sign-in, so signing in again wouldn't help.
       if (settings.kind === 'claude' && env.CLAUDE_CODE_OAUTH_TOKEN) {
-        return 'Claude Code rejected the token in the CLAUDE_CODE_OAUTH_TOKEN environment variable, which it uses instead of its own sign-in. Make a new one with "claude setup-token", or remove the variable, then restart Finance Tracker from a new terminal.';
+        return 'Claude Code rejected the token in the CLAUDE_CODE_OAUTH_TOKEN environment variable, which it uses instead of its own sign-in. Make a new one with "claude setup-token", or remove the variable, then restart Moolah from a new terminal.';
       }
       return `${name} isn't signed in, or its sign-in has expired. Run it in a terminal to sign in again.`;
     case 'NO_MODEL':

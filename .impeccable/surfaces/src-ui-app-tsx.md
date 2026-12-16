@@ -6,7 +6,7 @@ primary_target: "src/ui/App.tsx"
 related_targets: ["src/ui/styles.css","src/ui/CashFlow.tsx"]
 ---
 
-# Finance Tracker, all screens
+# Moolah, all screens
 
 **Mode:** Operate. **Scope:** every screen of the app, redesigned together in December 2026.
 

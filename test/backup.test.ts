@@ -73,7 +73,7 @@ test('a wrong key or damaged backup changes nothing', async () => {
   writeFileSync(backup, bytes.subarray(0, bytes.length - 100));
   await assert.rejects(restoreBackup(backup, store.key, folder), /Nothing was changed/);
   writeFileSync(backup, 'something else');
-  await assert.rejects(restoreBackup(backup, store.key, folder), /not a Finance Tracker backup/);
+  await assert.rejects(restoreBackup(backup, store.key, folder), /not a Moolah backup/);
 
   assert.ok(readFileSync(folder.database).equals(before));
   assert.deepEqual(readdirSync(folder.root).sort(), ['backups', 'finance.db']);

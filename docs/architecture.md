@@ -1,8 +1,8 @@
-# Finance Tracker design
+# Moolah design
 
 Status: phases 0 to 3 and 5 built. Phase 6 is built, and the repo isn't public yet. Phase 4 is built, and waits for a real account to match its statement (2026-12-13)
 
-Finance Tracker is a web app that you build and run on your own computer. It downloads transactions and balances from your financial institutions, stores them in a local database, and shows your monthly cash flow and net worth.
+Moolah is a web app that you build and run on your own computer. It downloads transactions and balances from your financial institutions, stores them in a local database, and shows your monthly cash flow and net worth.
 
 ## Goals
 

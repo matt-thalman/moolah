@@ -46,7 +46,7 @@ async function run(): Promise<void> {
       db.close();
     }
     keys.save(key);
-    console.log('Unlocked. You can start Finance Tracker now.');
+    console.log('Unlocked. You can start Moolah now.');
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-14T21:03:16.003Z",
-  "title": "Design System: Finance Tracker",
+  "title": "Design System: Moolah",
   "extensions": {
     "colorMeta": {
       "ground": {
@@ -598,7 +598,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The name of a list or section, and the app's name."
+        "purpose": "The name of a list or section."
       },
       "subtitle": {
         "displayName": "Subtitle",

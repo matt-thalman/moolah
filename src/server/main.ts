@@ -93,7 +93,7 @@ async function run(): Promise<void> {
   process.once('SIGTERM', stop);
 
   const url = `http://127.0.0.1:${options.port}/launch?token=${token}`;
-  console.log(`Finance Tracker${MODE_LABELS[options.mode]} is running.`);
+  console.log(`Moolah${MODE_LABELS[options.mode]} is running.`);
   console.log(`Data folder: ${folder.root}`);
   console.log(`Open: ${url}`);
   console.log('Press Ctrl+C to stop.');

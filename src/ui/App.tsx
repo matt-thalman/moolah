@@ -95,13 +95,13 @@ export function App() {
 
   const title = ready ? TITLES[screen] : undefined;
   useEffect(() => {
-    document.title = title ? `${title} · Finance Tracker` : 'Finance Tracker';
+    document.title = title ? `${title} · Moolah` : 'Moolah';
   }, [title]);
 
   return (
     <>
       <header className="top">
-        <strong className="brand">Finance Tracker</strong>
+        <img className="brand" src="/logo.svg" alt="Moolah" width="184" height="48" />
         {ready && (
           <nav>
             {Object.entries(SCREENS).map(([name, label]) => (
@@ -130,12 +130,11 @@ export function App() {
       <main tabIndex={-1} aria-label={title}>
         {problem === 'signed-out' && (
           <Message title="Open the app from the terminal">
-            This window isn't signed in. Use the link shown in the terminal where Finance Tracker is
-            running.
+            This window isn't signed in. Use the link shown in the terminal where Moolah is running.
           </Message>
         )}
         {problem === 'unreachable' && (
-          <Message title="Finance Tracker isn't responding">
+          <Message title="Moolah isn't responding">
             Check that it's still running in the terminal, then reload this page.
           </Message>
         )}

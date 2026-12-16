@@ -1,4 +1,4 @@
-# Finance Tracker
+# Moolah
 
 A local app for seeing your cash flow and net worth across all your accounts. It runs on your own computer, and your financial data never goes in this repo.
 

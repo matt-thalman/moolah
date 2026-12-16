@@ -100,7 +100,7 @@ export function Accounts({ status, connections, onChange }: Props) {
       {status.plaid === 'needs-keys' && !isDemo && (
         <section className="section narrow">
           <h2>Add your Plaid keys first</h2>
-          <p>Finance Tracker uses your own Plaid account to download transactions.</p>
+          <p>Moolah uses your own Plaid account to download transactions.</p>
           <a className="button primary" href="#settings">
             Go to Settings
           </a>

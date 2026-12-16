@@ -106,7 +106,7 @@ function readBackup(path: string, key: AppKey): Buffer {
   if (!existsSync(path)) throw new UserError(`There is no backup at ${path}.`);
   const file = readFileSync(path);
   if (!file.subarray(0, HEADER.length).equals(HEADER)) {
-    throw new UserError(`${path} is not a Finance Tracker backup.`);
+    throw new UserError(`${path} is not a Moolah backup.`);
   }
   try {
     return key.decrypt('backup', CONTEXT, file.subarray(HEADER.length));
