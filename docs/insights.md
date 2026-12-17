@@ -1,6 +1,6 @@
 # Insights design
 
-Status: proposed, nothing built (2026-12-15)
+Status: built. This began as the design, and now describes what the app does, except for the [later ideas](#later-ideas).
 
 An Insights screen asks an LLM command-line tool to explain your finances, find things worth acting on and answer questions. Claude Code's `claude` is the first tool it supports. The command can be changed, so a model that runs on your computer can be used instead.
 
@@ -11,7 +11,7 @@ An Insights screen asks an LLM command-line tool to explain your finances, find 
 - Suggest categories for uncategorized transactions, and rules that would keep them categorized.
 - Answer questions such as "How much did we spend on travel in 2025?"
 - Never show a figure the app didn't work out itself.
-- Send nothing anywhere until you turn the feature on, and show exactly what each run sends.
+- Send nothing anywhere until you turn the feature on.
 
 ## Not in the first version
 
@@ -37,7 +37,7 @@ An Insights screen asks an LLM command-line tool to explain your finances, find 
 
 **Why the app does the math.** LLMs make arithmetic mistakes and can misread long tables. The app already works out cash flow and net worth exactly, in whole cents. The LLM gets those figures, each with an id, and writes `{f12}` where a figure belongs. The screen fills in the app's own value. An answer that contains a dollar amount or a percentage of its own is rejected.
 
-**Why no tools.** The CLI runs as you, so with file access it could read the data folder or anything else you can read. Sending only what the analysis needs also keeps each prompt small and makes it possible to show you exactly what is sent.
+**Why no tools.** The CLI runs as you, so with file access it could read the data folder or anything else you can read. Sending only what the analysis needs also keeps each prompt small.
 
 ## How a run works
 
@@ -56,7 +56,7 @@ sequenceDiagram
 
 1. You start a run from the Insights screen. Only one runs at a time.
 2. The app builds the input for that analysis in `src/core`, from the same data its screens use.
-3. It starts the command in a new, empty temporary folder, writes the input to stdin, and waits up to three minutes. You can cancel it, which ends the process.
+3. It starts the command in a new, empty temporary folder, writes the input to stdin, and waits up to the time limit in Settings, three minutes unless you change it. You can cancel it, which ends the process.
 4. It checks the output against the analysis's JSON schema, and checks that every placeholder refers to a figure it sent. If either check fails, it asks once more, saying what was wrong.
 5. It saves the result and deletes the temporary folder.
 
@@ -71,7 +71,7 @@ Settings offers four kinds of command. Each kind is a profile in `src/server/llm
 | Ollama         | Nowhere. The model runs on this computer | Model, from the ones installed                           | `run <model> --format json`                       |
 | Custom         | Wherever that command sends it           | Program, arguments and model                             | Input on stdin. JSON expected on stdout           |
 
-The first one found is selected at first: Claude Code, then GitHub Copilot, then Ollama.
+Every kind also has a time limit, which you can set from 10 seconds to 30 minutes. A new data folder starts with Claude Code. The demo starts with the first one it finds: Claude Code, then GitHub Copilot, then Ollama.
 
 Every kind is run without a shell, so nothing in the input can become part of a command.
 
@@ -141,7 +141,7 @@ ollama run <model> --format json
 
 The instructions, the JSON schema and the input go on stdin as one prompt. Run this way, Ollama has no tools, and the model runs on this computer, so nothing leaves it.
 
-- **Model.** Chosen from the models `ollama list` reports. If there are none, Settings says how to download one.
+- **Model.** Required. Chosen from the models `ollama list` reports, or typed in if it reports none.
 - **Program.** Empty finds `ollama` on your PATH.
 
 Small models fail the checks more often than large ones. A failed check is shown as a failed run, never as a wrong figure.
@@ -151,16 +151,16 @@ Small models fail the checks more often than large ones. A failed check is shown
 For any other tool, such as Gemini CLI or Codex.
 
 - **Program.** A full path, or a name on your PATH.
-- **Arguments.** One per line. Each line is passed exactly as written, as one argument, so nothing needs quoting. `{model}` is replaced with the Model field.
+- **Arguments.** One per line. Each line is one argument, so nothing needs quoting. Spaces at the start and end of a line are removed, and empty lines are left out. `{model}` is replaced with the Model field.
 - **Model.** Optional.
 
 The command gets one prompt on stdin, with the instructions, the JSON schema and the input. It must print the JSON answer, which may be inside a Markdown code block. Its output gets the same checks as the other kinds.
 
-The app can't know what a custom command does with your data. Settings says so, and asks you to choose one that only answers: with its tools and file access off, and saving no history. Gemini CLI and Codex could become kinds of their own once their options for that are confirmed.
+The app can't know what a custom command does with your data, and Settings says your data goes wherever the program sends it. Choose one that only answers: with its tools and file access off, and saving no history. Gemini CLI and Codex could become kinds of their own once their options for that are confirmed.
 
 ### Finding the programs
 
-When Settings opens, the app looks for `claude`, `copilot` and `ollama` itself. It searches PATH, using PATHEXT on Windows, and runs each one with `--version`. It shows each as found, with its version, or not found, with a link to install it.
+When Settings opens, the app looks for `claude`, `copilot` and `ollama` itself. It searches PATH, using PATHEXT on Windows, and runs each one with `--version`. It shows each as found, with its version, or as not found on this computer.
 
 **Test the command** sends a made-up prompt through the whole run: starting the program, checking the answer and filling in the figures. It shows whether that worked, how long it took and any cost. It uses made-up data, so it works before you agree to send anything.
 
@@ -182,13 +182,13 @@ interface InsightsSettings {
   /** Custom only. */
   arguments: string[];
   timeoutSeconds: number;
-  /** Where you agreed your data may go: 'anthropic', 'github', 'this-computer', or the custom program's path. */
+  /** Where you agreed your data may go: 'anthropic', 'github', or 'custom:' and the program's path. Ollama needs no agreement. */
   agreedTo: string | null;
 }
 ```
 
 - **Settings belong to the data folder,** so development, the demo and your real data each keep their own. The demo starts with Insights on and the first command it finds: Claude Code, then GitHub Copilot, then Ollama.
-- **No keys are stored.** Each tool signs in its own way, and a custom command reads any key from its own settings or environment. Settings warns against putting a key in Arguments, because other programs on the computer can see a process's arguments.
+- **No keys are stored.** Each tool signs in its own way, and a custom command reads any key from its own settings or environment. Don't put a key in Arguments, because other programs on the computer can see a process's arguments.
 - **Sending data somewhere new asks again.** Changing between Claude Code, GitHub Copilot and a custom command, or to a different custom program, asks for your agreement again. Changing to Ollama doesn't, because the data stays on this computer.
 
 ## The analyses
@@ -201,11 +201,12 @@ For one month, which defaults to the last complete one.
 
 **The app sends:**
 
-- income, spending and the amount invested for the month, and their averages over the previous 3 and 12 months
-- each category's spending, with the same averages
-- the 10 payees with the most spending, and what each usually costs in a month
-- the 10 largest transactions
-- payees seen for the first time
+- income and spending for the month, and their averages over the previous 3 and 12 months
+- the amount invested for the month
+- spending in the 12 largest categories, with the same averages
+- the 8 payees with the most spending, and what each usually costs in a month
+- the 8 largest transactions
+- up to 8 payees seen for the first time
 - net worth at the start and end of the month, and the change in each kind of account
 - an estimate of market movement: the change in investment accounts minus the amount invested, labeled as an estimate
 
@@ -213,9 +214,9 @@ For one month, which defaults to the last complete one.
 
 ### Recurring charges and fees
 
-The app finds the recurring series itself. It groups transactions by payee, with numbers such as store and reference numbers removed. A group is a series if it has at least three charges, or two a year apart, at a steady interval (weekly, every two weeks, monthly, quarterly or yearly) and similar amounts. For each series it works out the interval, the latest and previous amounts, the next expected date, and whether it has stopped or gone up.
+The app finds the recurring series itself. It groups transactions by payee, with numbers such as store and reference numbers removed. A group is a series if its amounts are similar and its charges come at a steady interval: at least four weekly charges, three every two weeks, monthly or quarterly, or two every 6 months or yearly. For each series it works out the interval, the latest and previous amounts, the next expected date, and whether it has stopped, gone up or gone down.
 
-**The app sends** the series, and every transaction in the Fees and interest charges category from the last 12 months, with yearly totals.
+**The app sends** the series, and up to 100 of the newest transactions in the Fees and interest charges category from the last 12 months, with their total.
 
 **The LLM returns**:
 
@@ -234,7 +235,7 @@ For uncategorized transactions, up to 200 a run, newest first.
 
 **The LLM returns**, for each transaction, a category or none, whether it is confident, and a few words of reason. It may also suggest rules, each with its text, category and the transactions it covers.
 
-**You decide.** The screen lists the suggestions with Accept and Reject, and **Accept the confident ones**. Accepting uses the same API calls as the Transactions screen and Rules, so `reclassify` runs and the change can be undone as usual. A suggested rule shows how many transactions it would change, using the existing rule preview.
+**You decide.** The screen lists the suggestions with Accept and Reject. When more than one is likely, **Accept the N likely ones** accepts those together. Accepting uses the same API calls as the Transactions screen and Rules, so `reclassify` runs and the change can be undone as usual. A suggested rule shows how many transactions it would change, using the existing rule preview.
 
 Payment apps and checks often say nothing about what they were for. The prompt tells the LLM to return no category for those rather than guess.
 
@@ -260,7 +261,7 @@ A question is answered in two steps, so the numbers come from the database and n
 2. **The app runs the query** on this computer and keeps at most 100 rows.
 3. **The LLM explains the result.** It gets the question, the query and the rows as figures with ids, and returns an answer with placeholders.
 
-The screen shows the query in words, such as "Spending in Travel, 1 January to 31 December 2025", next to the answer and the table. So you can see whether the question was understood. Each answer has a link to the matching transactions.
+The screen shows the query in words next to the answer and the table, such as "The app counted: Total of spending in Travel, Jan 1, 2025 to Dec 31, 2025". So you can see whether the question was understood.
 
 Questions about something other than transactions, such as net worth on a date, can't be answered yet. The LLM says so instead of guessing.
 
@@ -275,9 +276,9 @@ Questions about something other than transactions, such as net worth on a date, 
 
 Descriptions can include people's names, for example from payment apps. They're sent as they are, because no rule removes names reliably. The consent screen says so.
 
-**Turning it on.** In Settings, **Insights** is off in a new data folder. Turning it on shows what is sent, where it goes for the chosen command (for Claude, to Anthropic under the terms of your Claude account), and that a local model keeps it on your computer. What you agreed to is saved with the command, as described in [What is stored](#what-is-stored). The demo needs no consent, because its data is made up.
+**Turning it on.** In Settings, **Insights** is off in a new data folder. When you save it turned on, with a command that sends data off this computer, a consent screen first shows what is sent and where it goes (for Claude, to Anthropic under the terms of your Claude account). Ollama needs no agreement, because its model runs on this computer. What you agreed to is saved with the command, as described in [What is stored](#what-is-stored). The demo needs no consent, because its data is made up.
 
-**Logs.** The app logs that a run started, which analysis, how long it took, and whether it worked. It never logs the input, the output or the CLI's error text, which could repeat the input. A failure keeps only the exit code and the kind of problem, as `SourceError` does for Plaid.
+**Logs.** When a run ends, the app logs which analysis it was, how long it took, and whether it worked. It never logs the input, the output or the CLI's error text, which could repeat the input. A failure keeps only the exit code and the kind of problem, as `SourceError` does for Plaid.
 
 ## Data model
 
@@ -335,44 +336,45 @@ Each tab puts what to act on first, under its own heading, and what is only wort
 | Categories        | **To decide:** rules and suggestions not yet accepted or turned down | **Decided:** a closed list of what was chosen |
 | Questions         | Nothing. An answer only informs                                      | The answer                                    |
 
-A tab whose analysis is running says so. Switching tabs keeps what was chosen or typed on the others. Each tab shows when its result was made, the date its data runs to, which command made it, and **Run again**. While Insights is off, the screen says what it does and links to the setting.
+A tab whose analysis is running says so. Switching tabs keeps what was chosen or typed on the others. Each tab shows when its result was made, the date its data runs to, which command made it, and **Run again**. While Insights is off, or on without your agreement to where the data goes, the screen says so and links to Settings.
 
 **Settings** gets an Insights section. The fields change with the kind of command, as described in [Choosing the command](#choosing-the-command). With Claude Code chosen, it looks like this:
 
 ```text
-Insights                                                     [ On ]
+Insights
+
+[x] Turn on Insights
 
 Command          (•) Claude Code      Found, version 2.1.318
                  ( ) GitHub Copilot   Found, version 1.0.124
-                 ( ) Ollama           Not found. How to install it
+                 ( ) Ollama           Not found on this computer
                  ( ) Custom command
 
-Model            [               ]    Empty uses Claude Code's default
-Spending limit   [ $             ]    Per run. Only for API key billing
-Program          [               ]    Empty finds claude on your PATH
+Model                                    [        ]  Empty uses Claude Code's default, such as sonnet or haiku
+Spending limit for each run, in dollars  [        ]  Only applies when Claude Code bills an API key. Empty means no limit.
+Program                                  [        ]  Empty finds claude on your PATH.
+Time limit, in seconds                   [ 180    ]
 
 Your data goes to Anthropic, under the terms of your Claude account.
 
-[ Test the command ]   Worked in 14 seconds. Cost $0.02
+[ Save ]  [ Test the command ]   Worked in 14 seconds. Cost $0.02. The test uses made-up figures.
 ```
 
 Saving a command that sends data somewhere new shows the consent screen first.
 
-The Transactions screen needs a filter for a list of transaction ids, so that a point or answer can open exactly the transactions behind it.
-
 ## API
 
-| Route                      | Method | Purpose                                                                     |
-| -------------------------- | ------ | --------------------------------------------------------------------------- |
-| `/api/insights`            | GET    | The newest results and whether one is running                               |
-| `/api/insights/run`        | POST   | Starts a run. Returns its id                                                |
-| `/api/insights/:id`        | GET    | A run's status and result                                                   |
-| `/api/insights/:id/cancel` | POST   | Ends a run                                                                  |
-| `/api/insights/:id/decide` | POST   | Records suggestions you accepted or rejected, or forgets them after undo    |
-| `/api/insights/settings`   | GET    | The saved command and what you agreed to                                    |
-| `/api/insights/settings`   | POST   | Turns Insights on or off and saves the command                              |
-| `/api/insights/programs`   | POST   | Looks for Claude Code, GitHub Copilot and Ollama, and lists Ollama's models |
-| `/api/insights/test`       | POST   | Runs the command with a made-up prompt                                      |
+| Route                      | Method | Purpose                                                                               |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------- |
+| `/api/insights`            | GET    | The settings, the results, the app's recurring charges and how many are uncategorized |
+| `/api/insights/run`        | POST   | Starts a run. Returns its id                                                          |
+| `/api/insights/:id`        | GET    | A run's status and result                                                             |
+| `/api/insights/:id/cancel` | POST   | Ends a run                                                                            |
+| `/api/insights/:id/decide` | POST   | Records suggestions you accepted or rejected, or forgets them after undo              |
+| `/api/insights/settings`   | GET    | The saved command and what you agreed to                                              |
+| `/api/insights/settings`   | POST   | Turns Insights on or off and saves the command                                        |
+| `/api/insights/programs`   | POST   | Looks for Claude Code, GitHub Copilot and Ollama, and lists Ollama's models           |
+| `/api/insights/test`       | POST   | Runs the command with a made-up prompt                                                |
 
 Two routes elsewhere support the screen. `POST /api/transactions/categories` sets the categories of several transactions as one change that can be undone, and `GET /api/transactions` takes `ids`, a comma-separated list, so that a point or a recurring charge can open exactly its transactions.
 
@@ -404,7 +406,7 @@ Looking for programs is a POST because it starts them. The UI checks a running r
 
 All five steps are built and tested with `test/fakeLlm.ts`, and `claude` and `copilot` were run on made-up data. Still to try: the ten sample questions with a real model, and Ollama, which wasn't installed.
 
-Step 1 also adds to `CLAUDE.md`: tests use `test/fakeLlm.ts`, and an LLM is only ever run on demo or Sandbox data during development. The demo will need a few more made-up subscriptions, a price increase and some uncategorized payments, so that every section has something to show.
+Step 1 also added to `CLAUDE.md`: tests use `test/fakeLlm.ts`, and an LLM is only ever run on demo or Sandbox data during development. The demo got more made-up subscriptions, a price increase and some uncategorized payments, so that every section has something to show.
 
 ## Risks
 
@@ -416,7 +418,7 @@ Step 1 also adds to `CLAUDE.md`: tests use `test/fakeLlm.ts`, and an LLM is only
 | A long history makes the input too large                                   | Each builder sends totals and capped lists, never every transaction                                                             |
 | Copilot keeps a copy of each run in its session history                    | A temporary `COPILOT_HOME` and `--sync-session=off`. Confirmed with Copilot 1.0.124                                             |
 | A custom command uses tools, or keeps what it's sent                       | Settings warns before it's saved. The app can't prevent it                                                                      |
-| The CLI's options change                                                   | **Test the command** shows the CLI's version and whether the test worked                                                        |
+| The CLI's options change                                                   | Settings shows each CLI's version, and **Test the command** shows whether a run works                                           |
 | Results feel like advice                                                   | The prompts ask for observations, not recommendations about investments or debt                                                 |
 
 ## Later ideas

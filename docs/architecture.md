@@ -1,6 +1,6 @@
 # Moolah design
 
-Status: phases 0 to 3 and 5 built. Phase 6 is built, and the repo isn't public yet. Phase 4 is built, and waits for a real account to match its statement (2026-12-13)
+Status: phases 0 to 3, 5 and 7 built. Phase 6 is built, and the repo isn't public yet. Phase 4 is built, and waits for a real account to match its statement (2026-12-13)
 
 Moolah is a web app that you build and run on your own computer. It downloads transactions and balances from your financial institutions, stores them in a local database, and shows your monthly cash flow and net worth.
 
@@ -21,20 +21,20 @@ Moolah is a web app that you build and run on your own computer. It downloads tr
 
 ## Decisions
 
-| Topic           | Decision                                                                         | Status  |
-| --------------- | -------------------------------------------------------------------------------- | ------- |
-| Bank connection | Plaid, on its free Trial plan                                                    | Agreed  |
-| Language        | TypeScript throughout                                                            | Agreed  |
-| Other sources   | CSV/OFX/QFX import; SimpleFIN later if Plaid's 10 connections run out            | Default |
-| Server          | Node 26 with Fastify                                                             | Default |
-| UI              | React, built with Vite                                                           | Default |
-| Database        | SQLite, using Node's built-in `node:sqlite`                                      | Default |
-| Encryption      | Secrets and backups by the app; the live database by disk encryption             | Default |
-| Net worth scope | Cash, cards, investments with holdings, loans, manual assets                     | Default |
-| Loan payments   | The full payment counts as spending                                              | Default |
-| License         | MIT                                                                              | Agreed  |
-| Platform        | Windows first, with nothing Windows-only outside the key storage module          | Default |
-| Analysis        | An LLM command you choose, off until you turn it on. See [Insights](insights.md) | Agreed  |
+| Topic           | Decision                                                                                             | Status  |
+| --------------- | ---------------------------------------------------------------------------------------------------- | ------- |
+| Bank connection | Plaid, on its free Trial plan                                                                        | Agreed  |
+| Language        | TypeScript throughout                                                                                | Agreed  |
+| Other sources   | CSV/OFX/QFX import; SimpleFIN later if Plaid's 10 connections run out                                | Default |
+| Server          | Node 26 with Fastify                                                                                 | Default |
+| UI              | React, built with Vite                                                                               | Default |
+| Database        | SQLite, using Node's built-in `node:sqlite`                                                          | Default |
+| Encryption      | Secrets and backups by the app; the live database by disk encryption                                 | Default |
+| Net worth scope | Cash, cards, investments with holdings, loans, manual assets                                         | Default |
+| Loan payments   | The full payment counts as spending                                                                  | Default |
+| License         | MIT                                                                                                  | Agreed  |
+| Platform        | Windows first. Only the disk encryption check is Windows-only                                        | Default |
+| Analysis        | An LLM command you choose, off until you turn it on, and on in the demo. See [Insights](insights.md) | Agreed  |
 
 "Default" means chosen for simplicity and open to change.
 
@@ -49,7 +49,9 @@ flowchart LR
     API --> DB[(SQLite database)]
     API --> KEY[OS credential store]
     FILES[CSV / OFX / QFX files] --> API
+    API -- Insights, if turned on --> LLM[AI command-line tool]
   end
+  LLM -. unless it runs a local model .-> AI[The tool's provider]
   UI -- Plaid Link sign-in --> PLAID[Plaid]
   API -- fetch data --> PLAID
   PLAID --> BANKS[Your institutions]
@@ -60,21 +62,21 @@ One Node process serves the UI, the API and the background sync. The repo is a s
 | Folder       | Responsibility                                                                     |
 | ------------ | ---------------------------------------------------------------------------------- |
 | `src/core`   | Domain model, cash flow, net worth, transfer matching. Pure functions with no I/O. |
-| `src/server` | Database, Plaid, file import, sync, backups, API                                   |
+| `src/server` | Database, encryption, Plaid, file import, sync, backups, Insights, API             |
 | `src/ui`     | React app                                                                          |
-| `test`       | Unit, API and browser tests, synthetic data only                                   |
+| `test`       | Unit and API tests, synthetic data only                                            |
 
-Every source converts its data into the same internal model. Only the Plaid module knows about Plaid's types, so another source can be added without changing cash flow, net worth or the UI.
+Every source converts its data into the same internal model. Only `src/server/plaid.ts` calls Plaid, and only it and `plaidCategories.ts`, which maps Plaid's categories to the app's, know Plaid's types. So another source can be added without changing cash flow, net worth or the UI.
 
 The app uses plain SQL with numbered migration files rather than an ORM.
 
-**Why not Plaid's Node library.** Version 52 took about 20 seconds to load on the development PC, because it consists of over 3,000 files. The app needs five endpoints, so `src/server/plaid.ts` calls them directly.
+**Why not Plaid's Node library.** Version 52 took about 20 seconds to load on the development PC, because it consists of over 3,000 files. The app needs seven endpoints, so `src/server/plaid.ts` calls them directly.
 
 ## Working with an AI agent
 
 - **One command checks everything:** `npm run check` runs type checking, linting, the secret scan and all tests.
-- **Development never touches real data.** `npm run dev` uses a separate folder with generated or Sandbox data. Only `npm start` opens the real one. This also keeps your finances out of the agent's context.
-- **Browser tests run against the demo data,** so an agent can check the screens it changes.
+- **Development never touches real data.** `npm run dev` uses a separate folder and Plaid's Sandbox. `npm start` and the backup, restore and unlock commands open the real one unless given `--dev` or `--data-folder`. This also keeps your finances out of the agent's context.
+- **The demo has two years of made-up data,** so an agent can look at the screens it changes without seeing real finances.
 - **`CLAUDE.md` records the rules:** the commands, the money and sign conventions, and the ban on reading `~/.finance-tracker`.
 
 ## Keeping data out of the repo
@@ -85,7 +87,6 @@ Personal data lives in a separate folder, `~/.finance-tracker` by default:
 ~/.finance-tracker/
   finance.db      database, with secrets encrypted inside it
   backups/        encrypted copies
-  logs/           no amounts, descriptions, names or tokens
 ```
 
 Several safeguards back this up:
@@ -100,7 +101,7 @@ Several safeguards back this up:
 
 ## Security
 
-**At rest.** One app key is held in the OS credential store: Windows Credential Manager first, with macOS and Linux behind the same interface later. The app uses that key to encrypt, with AES-256-GCM:
+**At rest.** Each data folder has one app key, held in the OS credential store: Windows Credential Manager. The library that stores it also supports the macOS Keychain and the Linux Secret Service. The app uses that key to encrypt, with AES-256-GCM:
 
 - Plaid keys and access tokens, before they are written to the database
 - every backup file
@@ -128,7 +129,7 @@ Several safeguards back this up:
 
 ### Connecting an account
 
-1. You choose **Add account**. With real accounts, the app also shows how many of the 10 connections are used.
+1. You choose **Add account**.
 2. The app requests **730 days** of transactions. The default is 90, and it can't be changed later without using another connection.
 3. Plaid Link opens, and you sign in. The app also asks for consent to read holdings, in a way that [hides no institutions](https://plaid.com/docs/link/initializing-products/). On desktop, this [needs no redirect address](https://plaid.com/docs/link/oauth/).
 4. The app checks for a duplicate institution and accounts **before** exchanging the public token.
@@ -196,21 +197,24 @@ Connections end, for example when one bank takes over another. Old history and i
 
 All of these exist except `investment_transactions` and `sync_runs`, which arrive when something needs them.
 
-| Table                     | Purpose                                                            |
-| ------------------------- | ------------------------------------------------------------------ |
-| `connections`             | One login at one institution: source, status, token, sync cursor   |
-| `accounts`                | Name, type, owner connection, whether it counts toward net worth   |
-| `transactions`            | Source fields: date, amount, description, merchant, pending        |
-| `transaction_edits`       | The category you chose                                             |
-| `transfer_links`          | Two transactions that are one movement between your accounts       |
-| `balance_snapshots`       | One balance per account per day, either reported or entered by you |
-| `assets`, `asset_values`  | Property, vehicles and debts you add, with a value for each date   |
-| `securities`, `holdings`  | Investment positions over time                                     |
-| `investment_transactions` | Buys, sells, dividends and fees                                    |
-| `categories`, `rules`     | Categories, and rules such as "merchant contains X"                |
-| `classifications`         | Each transaction's resulting category, and what it counts as       |
-| `imports`                 | Each imported file, so that it can be undone                       |
-| `sync_runs`               | A history of syncs                                                 |
+| Table                     | Purpose                                                             |
+| ------------------------- | ------------------------------------------------------------------- |
+| `connections`             | One login at one institution: sync cursor, problems, consent expiry |
+| `accounts`                | Name, type, owner connection, whether it counts toward net worth    |
+| `transactions`            | Source fields: date, amount, description, merchant, pending         |
+| `transaction_edits`       | The category you chose                                              |
+| `transfer_links`          | Two transactions that are one movement between your accounts        |
+| `balance_snapshots`       | One balance per account per day, either reported or entered by you  |
+| `assets`, `asset_values`  | Property, vehicles and debts you add, with a value for each date    |
+| `securities`, `holdings`  | Investment positions over time                                      |
+| `investment_transactions` | Buys, sells, dividends and fees                                     |
+| `categories`, `rules`     | Categories, and rules such as "merchant contains X"                 |
+| `classifications`         | Each transaction's resulting category, and what it counts as        |
+| `imports`                 | Each imported file, so that it can be undone                        |
+| `sync_runs`               | A history of syncs                                                  |
+| `secrets`                 | Plaid keys and access tokens, encrypted with the app key            |
+| `settings`                | App settings, such as whether Insights is on                        |
+| `insights`                | Insights results, described in [insights.md](insights.md)           |
 
 - **Your edits are stored apart from source data,** so a sync can never overwrite them.
 - **Money is stored as whole cents.** Share quantities and prices are stored as exact decimal text. Floating-point numbers are never used for money.
@@ -233,7 +237,7 @@ All of these exist except `investment_transactions` and `sync_runs`, which arriv
 
 **Finding transfers.** The app pairs opposite amounts in two of your accounts within four days, using Plaid's category as a hint. Clear matches are linked automatically. Ambiguous ones go to a review list, and your choice always wins.
 
-A transfer whose other half isn't in a connected account, such as a payment to a card you haven't added, is also left out of the totals. After four days it joins the review list, where you can give it a category if it was really spending.
+A transfer whose other half isn't in a connected account, such as a payment to a card you haven't added, is also left out of the totals. After five days it joins the review list, where you can give it a category if it was really spending.
 
 **Choosing a category.** The order is your edit, then your rules, then Plaid's category (or the best guess for a transaction from a file), then uncategorized. If several rules match, the one with the longest text wins. An uncategorized transaction counts as income or spending depending on its sign, so it is never missing from the totals.
 
@@ -262,18 +266,18 @@ A transfer whose other half isn't in a connected account, such as a payment to a
 
 ## Screens
 
-| Screen       | Contents                                                                  |
-| ------------ | ------------------------------------------------------------------------- |
-| Overview     | Net worth, this month's cash flow, accounts needing attention (not built) |
-| Cash flow    | Income and spending by month, with each bar opening its transactions      |
-| Net worth    | Trend, breakdown by asset and debt type, estimated periods marked         |
-| Transactions | Search, filter, sort, recategorize, unlink transfers, review list         |
-| Investments  | Holdings and allocation across accounts                                   |
-| Insights     | Month in review, recurring charges, category suggestions, questions       |
-| Accounts     | Connections, last updated, connections used, imports, manual assets       |
-| Settings     | Plaid keys, rules, backups, recovery key, light and dark theme            |
+| Screen       | Contents                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| Overview     | Net worth, this month's cash flow, accounts needing attention (not built)                                    |
+| Cash flow    | Income and spending by month, each total opening its transactions, and the review list of possible transfers |
+| Net worth    | Trend, breakdown by asset and debt type, estimated periods marked, manual assets                             |
+| Transactions | Search, filter, sort, recategorize, unlink transfers                                                         |
+| Investments  | Holdings and allocation across accounts                                                                      |
+| Insights     | Month in review, recurring charges, category suggestions, questions                                          |
+| Accounts     | Connections, last updated, imports, statement checks                                                         |
+| Settings     | Plaid keys, rules, Insights, data folder and disk encryption, backups, recovery key                          |
 
-Every total on a chart can be opened to show the transactions behind it.
+Totals open what is behind them: their transactions on Cash flow, and the account or asset on Net worth. Light and dark follow the system setting.
 
 ## Build plan
 

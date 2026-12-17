@@ -21,6 +21,8 @@ All logos are SVG. `logo/make-logo.py` draws every one of them, so change the dr
 | `icons/icon.svg`, `icons/favicon.ico`                | The cow's tile                                      | The browser tab                            |
 | `icons/icon-180.png`, `icon-192.png`, `icon-512.png` | The same, as PNG                                    | Home screens and app stores                |
 
+`hero/hero.html` draws the README's hero image: the reversed logo on deep blue, with a line about the app below it. Run `node brand/hero/render.ts` from the repo's root to save it as `docs/hero.png`.
+
 `board/slides` shows the logo in use, and `concepts` keeps the first round: the three concepts (A, Moo, an early draft of the chosen cow; B, Tile m; C, Says oo), the first wordmark, and `concepts.png`, which compares them.
 
 ## Colors

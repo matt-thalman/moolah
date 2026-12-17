@@ -1,6 +1,6 @@
-# Moolah
+<img src="docs/hero.png" alt="Moolah: track your money with help from AI">
 
-A local app for seeing your cash flow and net worth across all your accounts. It runs on your local computer.
+Moolah shows your cash flow and net worth across all your accounts. It runs on your own computer.
 
 ![Monthly income and spending for a year, with this month's totals below](docs/cash-flow.png)
 
@@ -16,8 +16,8 @@ It connects to banks through your own [Plaid](https://plaid.com) account, and ca
 You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 26 or later.
 
 ```sh
-git clone https://github.com/matt-thalman/finance-tracker.git
-cd finance-tracker
+git clone https://github.com/matt-thalman/moolah.git
+cd moolah
 npm install
 npm run demo
 ```
@@ -93,7 +93,7 @@ Stop the app before running these commands.
 | `npm run restore -- <backup file>` | Replaces your data with a backup, keeping the old data beside it |
 | `npm run unlock`                   | Re-enters your recovery key if this computer has lost it         |
 
-The app also makes a backup each day you use it. Backups are stored on the same disk as your data, so copy them to another drive.
+The app also makes a backup each day you use it. It keeps only the 30 newest backups, including ones from `npm run backup`, and deletes older ones. Backups are stored on the same disk as your data, so copy them to another drive.
 
 ## Develop
 

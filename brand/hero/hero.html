@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moolah hero</title>
+    <!-- The README's hero image. render.ts saves it as docs/hero.png. -->
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url("../../src/ui/fonts/geist.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1280px;
+        height: 400px;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        /* The logo file's space below the cow makes the pair look low. */
+        padding-bottom: 16px;
+        background: #12205a;
+        font-family: Geist, system-ui, sans-serif;
+      }
+
+      /* The logo file already leaves an eighth of its height around the cow,
+         the clear space the brand guide asks for. */
+      .logo {
+        height: 192px;
+      }
+
+      .about {
+        font-size: 28px;
+        line-height: 1.5;
+        color: #b9c4ef;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="logo" src="../logo/moolah-horizontal-reversed.svg" alt="Moolah" />
+    <p class="about">Track your money with help from AI</p>
+  </body>
+</html>
